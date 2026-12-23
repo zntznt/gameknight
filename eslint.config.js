@@ -16,6 +16,7 @@ const browserGlobals = {
   window: 'readonly',
   location: 'readonly',
   navigator: 'readonly',
+  history: 'readonly',
   fetch: 'readonly',
   console: 'readonly',
   Image: 'readonly',

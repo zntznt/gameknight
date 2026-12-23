@@ -1,7 +1,8 @@
 // smoke.mjs
 // Drives the real page in your installed Chrome: boot, toggle a shelf, answer a
-// want, clear, get a verdict, then open it offline. Local only, on purpose: CI
-// does not run it and playwright-core is not a dependency.
+// want, clear, get a verdict, go Back, check keyboard focus, then open it
+// offline. Local only, on purpose: CI does not run it and playwright-core is not
+// a dependency.
 //
 //   npm install --no-save playwright-core
 //   npm run smoke
@@ -77,6 +78,21 @@ try {
   await page.getByRole('button', { name: 'Deal another' }).click();
   assert.notEqual(await page.locator('.gk-hero__title').innerText(), pick, 'dealing again should change the game');
   console.log('✓ names a game, and deals another');
+
+  await page.goBack();
+  await page.locator('.gk-deal').waitFor();
+  assert.equal(await wantsOn(), 1, 'Back should return to the board with the answers kept');
+  console.log('✓ Back returns to the board');
+
+  const focused = () => page.evaluate('document.activeElement.className');
+  await page.locator('.gk-option').nth(1).press('Enter');
+  assert.match(await focused(), /gk-option/, 'a want should keep focus when pressed');
+  await page.locator('.gk-strip button').nth(2).press('Enter');
+  assert.match(await focused(), /gk-sheet__close/, 'the sheet should take focus');
+  await page.keyboard.press('Escape');
+  await page.locator('.gk-sheet').waitFor({ state: 'detached' });
+  assert.match(await focused(), /gk-tile/, 'closing the sheet should give focus back');
+  console.log('✓ keyboard focus survives a click and the sheet');
 
   // `ready` resolves once the worker is active, which is after it has precached.
   await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
