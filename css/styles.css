@@ -288,6 +288,9 @@ a:hover { color: var(--accent); }
   color: var(--ink);
   display: block;
 }
+/* Focused from script when a view changes, never by tabbing, so no ring. */
+main h1:focus { outline: none; }
+
 .gk-lede {
   margin: 0;
   font-family: var(--serif);

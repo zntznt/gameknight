@@ -308,6 +308,66 @@ function setConstraint(patch) {
   setState({ constraints: { ...state.constraints, ...patch }, pickId: null });
 }
 
+/* ------------------------------------------------------ history & focus -- */
+// The verdict and the quick look sheet each get a history entry, so the
+// browser's Back (a swipe, on a phone) undoes them instead of leaving the site.
+let boardY = 0; // where the board was scrolled to when the verdict opened
+let goingBack = false; // history.back() is async; a double press must not go two back
+
+function openVerdict() {
+  boardY = window.scrollY;
+  history.pushState({ view: 'verdict' }, '');
+  setState({ view: 'verdict' });
+  window.scrollTo({ top: 0 });
+}
+
+function openSheet(g) {
+  history.pushState({ view: state.view, sheet: g.id }, '');
+  setState({ sheetGame: g });
+}
+
+function goBack() {
+  if (goingBack) return;
+  goingBack = true;
+  history.back();
+}
+
+function onPopState(e) {
+  goingBack = false;
+  const { view = 'board', sheet = null } = e.state || {};
+  const moved = view !== state.view;
+  setState({ view, sheetGame: state.data.games.find((g) => g.id === sheet) || null });
+  if (moved) window.scrollTo({ top: view === 'board' ? boardY : 0 });
+}
+
+// Every render replaces the DOM, which would drop keyboard focus to the top of
+// the page. So note which control had it, and give it to that one's replacement.
+// Position within its root is enough of an identity: a click never reorders the
+// controls around itself. The class check catches a control that has gone.
+const CONTROLS = 'button, a[href]';
+let sheetOpener = null;
+
+function focusSpot() {
+  const node = document.activeElement;
+  const root = node && node.closest('#gkLive, #gkRoot, #gkBarRoot, #gkSheetRoot');
+  if (!root) return null;
+  return { root, index: [...root.querySelectorAll(CONTROLS)].indexOf(node), cls: node.classList[0] };
+}
+
+function restoreFocus(spot) {
+  if (!spot) return;
+  const node = spot.root.querySelectorAll(CONTROLS)[spot.index];
+  if (node && node.classList[0] === spot.cls) node.focus({ preventScroll: true });
+  else focusHeading();
+}
+
+function focusHeading() {
+  const h = $('main h1');
+  if (!h) return;
+  h.tabIndex = -1; // focusable from script, without becoming a tab stop
+  h.focus({ preventScroll: true });
+}
+
 function sectionHead(num, title, answered) {
   const head = el('div', 'gk-sechead');
   head.appendChild(el('span', `gk-badge${answered ? ' gk-badge--on' : ''}`, num));
@@ -357,7 +417,7 @@ function renderLive() {
       btn.type = 'button';
       btn.title = g.name;
       btn.setAttribute('aria-label', `${g.name}, details`);
-      btn.onclick = () => setState({ sheetGame: g });
+      btn.onclick = () => openSheet(g);
       strip.appendChild(btn);
     });
   }
@@ -691,10 +751,7 @@ function buildBoard() {
   // different knights. Same artwork as the header now, and no font dependency.
   deal.appendChild(knightGlyph('gk-deal__knight'));
   deal.disabled = remaining().length === 0;
-  deal.onclick = () => {
-    setState({ view: 'verdict' });
-    window.scrollTo({ top: 0 });
-  };
+  deal.onclick = openVerdict;
   inner.appendChild(deal);
   bar.appendChild(inner);
   return { main, bar };
@@ -711,10 +768,7 @@ function buildVerdict() {
   back.type = 'button';
   back.appendChild(el('span', 'gk-vbtn__glyph', '←'));
   back.appendChild(el('span', null, 'Back to the board'));
-  back.onclick = () => {
-    setState({ view: 'board' });
-    window.scrollTo({ top: 0 });
-  };
+  back.onclick = goBack;
   actions.appendChild(back);
   if (ranked.length > 1) {
     const again = el('button', 'gk-vbtn');
@@ -750,10 +804,7 @@ function buildVerdict() {
     const row = el('div', 'gk-empty__actions');
     const toBoard = el('button', 'gk-btn-ink', 'Back to the board');
     toBoard.type = 'button';
-    toBoard.onclick = () => {
-      setState({ view: 'board' });
-      window.scrollTo({ top: 0 });
-    };
+    toBoard.onclick = goBack;
     const clear = el('button', 'gk-btn-outline', 'Clear everything');
     clear.type = 'button';
     clear.onclick = resetAll;
@@ -816,7 +867,7 @@ function buildVerdict() {
       btn.appendChild(
         el('span', `gk-row__tag${fitTier(g) === 3 ? ' gk-row__tag--fit' : ''}`, sortTag(g, true))
       );
-      btn.onclick = () => setState({ sheetGame: g });
+      btn.onclick = () => openSheet(g);
       rows.appendChild(btn);
     });
     sec.appendChild(rows);
@@ -831,10 +882,13 @@ function renderSheet() {
   const root = $('#gkSheetRoot');
   root.textContent = '';
   const g = state.sheetGame;
+  // Behind an open sheet nothing should take a click, a tab stop, or a screen
+  // reader. The browser does all three.
+  ['.gk-header', '#gkRoot', '#gkBarRoot'].forEach((sel) => { $(sel).inert = Boolean(g); });
   if (!g) return;
 
   const backdrop = el('div', 'gk-sheet-backdrop');
-  backdrop.onclick = () => setState({ sheetGame: null });
+  backdrop.onclick = goBack;
 
   const sheet = el('div', 'gk-sheet');
   sheet.setAttribute('role', 'dialog');
@@ -851,7 +905,7 @@ function renderSheet() {
   const close = el('button', 'gk-sheet__close', '✕');
   close.type = 'button';
   close.setAttribute('aria-label', 'Close');
-  close.onclick = () => setState({ sheetGame: null });
+  close.onclick = goBack;
   head.appendChild(close);
   sheet.appendChild(head);
 
@@ -870,7 +924,6 @@ function renderSheet() {
 
   backdrop.appendChild(sheet);
   root.appendChild(backdrop);
-  close.focus();
 }
 
 function resetAll() {
@@ -881,7 +934,10 @@ function resetAll() {
   });
 }
 
+let shown = { view: 'board', sheetGame: null }; // what the last render drew
+
 function render() {
+  const spot = focusSpot();
   const root = $('#gkRoot');
   const barRoot = $('#gkBarRoot');
 
@@ -916,6 +972,15 @@ function render() {
   // The introduction card is rebuilt on every state change, so the observer is
   // pointed at a node that no longer exists unless it is re-attached here.
   watchIntroMark();
+
+  if (state.sheetGame && !shown.sheetGame) {
+    sheetOpener = spot;
+    $('.gk-sheet__close').focus();
+  } else if (!state.sheetGame && shown.sheetGame && state.view === shown.view) restoreFocus(sheetOpener);
+  else if (state.view === shown.view) restoreFocus(spot);
+  else if (state.view === 'verdict') focusHeading();
+  else $('.gk-deal').focus({ preventScroll: true });
+  shown = { view: state.view, sheetGame: state.sheetGame };
 
   // Belt and braces: if the swap still moved us (a genuinely shorter page), put
   // it back, unless a guided scroll is mid-flight and owns the position.
@@ -966,8 +1031,12 @@ async function boot() {
   render();
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.sheetGame) setState({ sheetGame: null });
+    if (e.key === 'Escape' && state.sheetGame) goBack();
   });
+  // Answers do not survive a reload, so a reload always starts on the board.
+  history.replaceState(null, '');
+  history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', onPopState);
 
   guide.scrollRef = window.scrollY;
   window.addEventListener(
