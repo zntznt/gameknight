@@ -48,7 +48,7 @@ const state = {
   answers: {}, // questionId -> [optionId]
   constraints: { ...rank.NO_LIMITS },
   sortBy: 'rating', // 'rating' | 'rank' | 'plays'
-  pickId: null, // manual "Deal another" choice
+  pickId: null, // manual "Pick another" choice
   sheetGame: null,
   showAll: false, // the whole shortlist, or just the top of it
   failed: {}, // game ids whose thumbnail 404'd
@@ -64,7 +64,7 @@ const SECTIONS = ['players', 'fit', 'weight', 'time', 'age', 'sort'].reduce(
   {}
 );
 
-// How many of the top-ranked games "Deal another" chooses between.
+// How many of the top-ranked games "Pick another" chooses between.
 const DEAL_WINDOW = 10;
 // How many runners-up the verdict lists before "Show all".
 const SHORTLIST = 10;
@@ -123,9 +123,9 @@ function metaLine(g) {
     g.minPlayers === g.maxPlayers
       ? g.maxPlayers === 1
         ? 'solo only'
-        : `${g.maxPlayers} players exactly`
+        : `${g.maxPlayers} players only`
       : `${g.minPlayers}–${hi} players`;
-  const weight = g.weight ? `weight ${g.weight.toFixed(1)}` : 'weight unrated';
+  const weight = g.weight ? `weight ${g.weight.toFixed(1)}` : 'no weight rating';
   return [players, timeStr(g), weight].join('  ·  ');
 }
 
@@ -139,7 +139,7 @@ function sortTag(g, short) {
   if (by === 'plays') {
     const n = playsThisMonth(g);
     if (short) return `${n}×`;
-    return n ? `${n} play${n === 1 ? '' : 's'} this month` : 'unplayed this month';
+    return n ? `${n} play${n === 1 ? '' : 's'} this month` : 'no plays this month';
   }
   if (!g.rating) return short ? 'n/a' : 'unrated';
   return short ? `★ ${g.rating.toFixed(1)}` : `★ ${g.rating.toFixed(1)} rating`;
@@ -161,7 +161,7 @@ function tagsFor(g, isHero) {
   if (asked > 0) {
     const got = fitScore(g);
     out.push({
-      text: `matches ${got} of ${asked} want${asked === 1 ? '' : 's'}`,
+      text: `matches ${got} of ${asked} preference${asked === 1 ? '' : 's'}`,
       cls: got === asked ? 'gk-tag--fit' : '',
     });
     // "matches 1 of 1" reads like the game was singled out. With one want
@@ -170,7 +170,7 @@ function tagsFor(g, isHero) {
     // is the difference between a verdict that was earned and one that was a
     // coin flip. Only shown on the hero card, where the claim is being made.
     const alsoTied = isHero ? tiedAtFit(g, got) : 0;
-    if (alsoTied > 0) out.push({ text: `${alsoTied} tied on fit`, cls: 'gk-tag--muted' });
+    if (alsoTied > 0) out.push({ text: `tied with ${alsoTied} other${alsoTied === 1 ? '' : 's'}`, cls: 'gk-tag--muted' });
   }
   if (g.pollVotes && Array.isArray(g.bestPlayers) && g.bestPlayers.length) {
     out.push({
@@ -184,12 +184,12 @@ function tagsFor(g, isHero) {
   return out;
 }
 
-// Spells out "matches 2 of 3 wants": which two, and which one it lacks.
+// Spells out "matches 2 of 3 preferences": which two, and which one it lacks.
 function whyBlock(g) {
   const { has, misses } = rank.fitReasons(g, state.answers);
   const block = el('div', 'gk-why');
-  if (has.length) block.appendChild(el('div', 'gk-why__has', `Has: ${has.join(', ')}`));
-  if (misses.length) block.appendChild(el('div', null, `Misses: ${misses.join(', ')}`));
+  if (has.length) block.appendChild(el('div', 'gk-why__has', `Matches: ${has.join(', ')}`));
+  if (misses.length) block.appendChild(el('div', null, `Doesn’t match: ${misses.join(', ')}`));
   return block;
 }
 
@@ -201,11 +201,11 @@ function fitNote() {
   const pool = remaining();
   if (!asked || !pool.length) return '';
   const { score, count } = rank.bestFit(pool, state.answers);
-  if (!score) return asked === 1 ? 'No game here matches that want' : 'No game here matches any of your wants';
+  if (!score) return asked === 1 ? 'No games match that' : 'No games match any of your preferences';
   const games = count === 1 ? '1 game matches' : `${count} games match`;
-  if (score < asked) return `Closest: ${games} ${score} of ${asked} wants`;
-  if (asked === 1) return `${games} your want`;
-  return asked === 2 ? `${games} both wants` : `${games} all ${asked} wants`;
+  if (score < asked) return `Closest: ${games} ${score} of ${asked} preferences`;
+  if (asked === 1) return `${games} what you picked`;
+  return asked === 2 ? `${games} both preferences` : `${games} all ${asked} preferences`;
 }
 
 function ownersLine(g) {
@@ -461,8 +461,8 @@ function renderLive() {
   const strip = el('div', 'gk-strip');
   if (games.length === 0) {
     strip.appendChild(el('div', 'gk-strip__empty', state.selected.length
-      ? 'Nothing fits. Something has to give.'
-      : 'Pick a shelf to start.'));
+      ? 'No games fit those limits.'
+      : 'Choose at least one collection.'));
   } else {
     games.forEach((g) => {
       const btn = tile(g, 34, 'button');
@@ -528,7 +528,7 @@ function renderShelves() {
 
     grid.appendChild(wrap);
   });
-  return makeSection('00', 'Whose shelves are we raiding?', state.selected.length > 0, grid);
+  return makeSection('00', 'Whose games are we choosing from?', state.selected.length > 0, grid);
 }
 
 /* --- the wants ------------------------------------------------------------ */
@@ -641,7 +641,7 @@ function renderLimits() {
   out.appendChild(
     makeSection(
       SECTIONS.players,
-      'How many at the table?',
+      'How many of us are playing?',
       !!c.players,
       valueRow(
         'players',
@@ -661,7 +661,7 @@ function renderLimits() {
   {
     const ctx = ctxFor('players');
     const grid = el('div', 'gk-chips');
-    [['best', 'Best'], ['rec', 'Recommended'], ['supported', 'Box supports']].forEach(([val, label]) => {
+    [['best', 'Best'], ['rec', 'Recommended'], ['supported', 'Playable']].forEach(([val, label]) => {
       const on = c.playerFit === val;
       const count = ctx.filter((g) => fitsPlayers(g, c.players, val)).length;
       grid.appendChild(
@@ -681,10 +681,10 @@ function renderLimits() {
       );
     });
     const title = c.players
-      ? `How well does it need to play at ${c.players === 8 ? '8+' : c.players}?`
-      : 'How well does it need to play at our count?';
+      ? `How good does it need to be with ${c.players === 8 ? '8+' : c.players} player${c.players === 1 ? '' : 's'}?`
+      : 'How good does it need to be with that many players?';
     const fitBody = el('div');
-    if (!c.players) fitBody.appendChild(el('p', 'gk-hint', 'Pick how many are playing first.'));
+    if (!c.players) fitBody.appendChild(el('p', 'gk-hint', 'Choose the number of players first.'));
     fitBody.appendChild(grid);
     out.appendChild(makeSection(SECTIONS.fit, title, !!c.players, fitBody));
   }
@@ -714,7 +714,7 @@ function renderLimits() {
       );
     });
     out.appendChild(
-      makeSection(SECTIONS.weight, 'How much brainpower are we willing to spend?', c.wKey !== 'any', grid)
+      makeSection(SECTIONS.weight, 'How complicated can it be?', c.wKey !== 'any', grid)
     );
   }
 
@@ -722,7 +722,7 @@ function renderLimits() {
   out.appendChild(
     makeSection(
       SECTIONS.time,
-      'How much time have we got to play?',
+      'How long have we got?',
       !!c.maxTime,
       valueRow('time', TIME_CAPS, c.maxTime, 'maxTime', (v) => `≤ ${v}m`, SECTIONS.time, (g, v) => {
         const t = timeOf(g);
@@ -735,7 +735,7 @@ function renderLimits() {
   out.appendChild(
     makeSection(
       SECTIONS.age,
-      'Anyone young among us?',
+      'How old is the youngest player?',
       !!c.minAge,
       valueRow('age', rank.AGE_LIMITS, c.minAge, 'minAge', (v) => `${v}+`, SECTIONS.age, rank.fitsAge)
     )
@@ -745,9 +745,9 @@ function renderLimits() {
   {
     const grid = el('div', 'gk-chips');
     [
-      ['rating', 'BGG rating', 'high first'],
-      ['rank', 'BGG rank', 'low first'],
-      ['plays', 'Plays this month', 'most first'],
+      ['rating', 'BGG rating', 'highest first'],
+      ['rank', 'BGG rank', 'best first'],
+      ['plays', 'Plays this month', 'highest first'],
     ].forEach(([val, label, hint]) => {
       grid.appendChild(
         chip({
@@ -759,7 +759,7 @@ function renderLimits() {
         })
       );
     });
-    out.appendChild(makeSection(SECTIONS.sort, 'What score settles the decision?', true, grid));
+    out.appendChild(makeSection(SECTIONS.sort, 'What should we sort by?', true, grid));
   }
 
   return out;
@@ -776,8 +776,8 @@ function buildBoard() {
   //
   // The second line is the one that makes this an introduction rather than a
   // slogan. On its own the tagline is a rhetorical question sitting above a real
-  // one, which orients nobody; saying wants, then limits, then one game tells a
-  // first-time visitor what the numbered sections below are for.
+  // one, which orients nobody; this tells a first-time visitor what to do with
+  // the numbered sections below, and that none of them are required.
   //
   // The h1 is also the page's only one. The board had h2 section titles and no
   // h1 above them, so this closes that as well.
@@ -794,7 +794,7 @@ function buildBoard() {
   const introText = el('div', 'gk-intro__text');
   introText.appendChild(el('h1', 'gk-lede', 'What should we play tonight?'));
   introText.appendChild(el('p', 'gk-lede__sub',
-    'Say what you fancy, set what tonight allows, and it names one game.'));
+    'Answer as many of these as you like, then press “Pick a game”.'));
   intro.appendChild(introText);
   main.appendChild(intro);
   main.appendChild(renderShelves());
@@ -807,7 +807,7 @@ function buildBoard() {
   const inner = el('div', 'gk-bar__inner');
   const deal = el('button', 'gk-deal');
   deal.type = 'button';
-  deal.appendChild(el('span', null, 'Make the move'));
+  deal.appendChild(el('span', null, 'Pick a game'));
   // Was the ♞ character, which after the logo landed meant the page showed two
   // different knights. Same artwork as the header now, and no font dependency.
   deal.appendChild(knightGlyph('gk-deal__knight'));
@@ -828,13 +828,13 @@ function buildVerdict() {
   const back = el('button', 'gk-vbtn');
   back.type = 'button';
   back.appendChild(el('span', 'gk-vbtn__glyph', '←'));
-  back.appendChild(el('span', null, 'Back to the board'));
+  back.appendChild(el('span', null, 'Change answers'));
   back.onclick = goBack;
   actions.appendChild(back);
   if (ranked.length > 1) {
     const again = el('button', 'gk-vbtn');
     again.type = 'button';
-    again.appendChild(el('span', null, 'Deal another'));
+    again.appendChild(el('span', null, 'Pick another'));
     again.appendChild(el('span', 'gk-vbtn__glyph', '↻'));
     again.onclick = () => {
       // A window over the ranking, not the whole shelf. Dealing uniformly from
@@ -858,15 +858,15 @@ function buildVerdict() {
 
   if (!hero) {
     const card = el('section', 'gk-empty');
-    card.appendChild(el('h1', 'gk-empty__title', 'Nothing survived.'));
+    card.appendChild(el('h1', 'gk-empty__title', 'No games left'));
     card.appendChild(
-      el('p', 'gk-empty__body', 'Every game got filtered out. The shelf isn’t infinite, so drop a want or loosen a limit.')
+      el('p', 'gk-empty__body', 'None of these games fit all your limits. Try changing the time, the complexity or the number of players.')
     );
     const row = el('div', 'gk-empty__actions');
-    const toBoard = el('button', 'gk-btn-ink', 'Back to the board');
+    const toBoard = el('button', 'gk-btn-ink', 'Change answers');
     toBoard.type = 'button';
     toBoard.onclick = goBack;
-    const clear = el('button', 'gk-btn-outline', 'Clear everything');
+    const clear = el('button', 'gk-btn-outline', 'Clear answers');
     clear.type = 'button';
     clear.onclick = resetAll;
     row.appendChild(toBoard);
@@ -880,7 +880,7 @@ function buildVerdict() {
   const card = el('section', 'gk-hero');
   const label = el('div', 'gk-hero__label');
   label.appendChild(el('span', 'gk-hero__dot'));
-  label.appendChild(el('span', 'gk-hero__labeltext', 'Tonight’s move'));
+  label.appendChild(el('span', 'gk-hero__labeltext', 'Tonight’s game'));
   card.appendChild(label);
 
   const row = el('div', 'gk-hero__row');
@@ -909,12 +909,12 @@ function buildVerdict() {
   if (rest.length) {
     const sec = el('section', 'gk-shortlist');
     const head = el('div', 'gk-shortlist__head');
-    head.appendChild(el('span', 'gk-shortlist__title', 'Also on the table'));
+    head.appendChild(el('span', 'gk-shortlist__title', 'Other options'));
     const byLabel = state.sortBy === 'plays' ? 'plays this month' : state.sortBy;
     // Say fit first when wants are in play, since that is what actually drives
     // the order; the sort metric only settles ties.
-    const order = answeredWants() > 0 ? `fit, then ${byLabel}` : byLabel;
-    head.appendChild(el('span', 'gk-shortlist__count', `${rest.length} · by ${order}`));
+    const order = answeredWants() > 0 ? `best match, then ${byLabel}` : `by ${byLabel}`;
+    head.appendChild(el('span', 'gk-shortlist__count', `${rest.length} · ${order}`));
     sec.appendChild(head);
 
     const rows = el('div', 'gk-rows');
@@ -987,7 +987,7 @@ function renderSheet() {
   const owners = ownersLine(g);
   if (owners) body.appendChild(el('div', 'gk-sheet__owners', owners));
   const foot = el('div', 'gk-sheet__foot');
-  const cta = el('a', 'gk-sheet__cta', 'On BGG ↗');
+  const cta = el('a', 'gk-sheet__cta', 'View on BGG ↗');
   cta.href = `https://boardgamegeek.com/boardgame/${g.id}`;
   cta.target = '_blank';
   cta.rel = 'noopener';
@@ -1015,7 +1015,7 @@ function render() {
   const barRoot = $('#gkBarRoot');
 
   if (!state.data) {
-    root.replaceChildren(el('div', 'gk-loading', 'Loading the shelf…'));
+    root.replaceChildren(el('div', 'gk-loading', 'Loading games…'));
     barRoot.replaceChildren();
     renderSheet();
     return;
@@ -1100,7 +1100,7 @@ async function boot() {
     const { view = 'board', sheet = null, pick = null } = history.state || {};
     Object.assign(state, { view, sheetGame: gameById(sheet), pickId: pick });
   } catch (e) {
-    $('#gkRoot').replaceChildren(el('div', 'gk-loading', `Could not load the shelf. ${e.message}`));
+    $('#gkRoot').replaceChildren(el('div', 'gk-loading', `Could not load the games. ${e.message}`));
     return;
   }
   render();

@@ -367,7 +367,7 @@ can be both thinky and confrontational without anything breaking.
   a "what is hot right now" signal, matching the other two sorts which are also
   global BGG metrics.
 * **Player fit** uses BGG's suggested players poll rather than just the box.
-  Pick Best, Recommended, or Box supports. Games with no poll votes fall back to
+  Pick Best, Recommended, or Playable (what the box says). Games with no poll votes fall back to
   the box range in all three modes.
 * **Expansions are excluded** from collections, since you cannot sit down and
   play one on its own.

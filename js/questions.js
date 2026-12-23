@@ -106,7 +106,7 @@ export const QUESTIONS = [
   {
     id: 'sides',
     kicker: 'sides',
-    title: 'How are we drawing sides tonight?',
+    title: 'Together or against each other?',
     type: 'single',
     options: [
       // `=== true` rather than a bare truthiness check: a game whose data has no
@@ -151,7 +151,7 @@ export const QUESTIONS = [
   {
     id: 'tone',
     kicker: 'mood',
-    title: 'What mood are we bringing to the table?',
+    title: 'What mood are we in?',
     type: 'single',
     options: [
       { id: 'thinky', label: 'Thinky & calm', match: (g) => isThinky(g) && !isConfrontational(g) },
@@ -164,7 +164,7 @@ export const QUESTIONS = [
   {
     id: 'theme',
     kicker: 'flavour',
-    title: 'What world are we stepping into?',
+    title: 'Any particular theme?',
     type: 'multi',
     options: [
       // 'Travel' moved here from the old "Sports & racing", where it was the
@@ -220,10 +220,10 @@ export const QUESTIONS = [
   {
     id: 'mechanism',
     kicker: 'mechanism',
-    title: 'What mechanics are we craving?',
+    title: 'Any mechanics we want?',
     type: 'multi',
     options: [
-      { id: 'engine', label: 'Build an engine',
+      { id: 'engine', label: 'Engine building',
         match: (g) => mech(g, 'Engine Building', 'Income', 'Tableau', 'Automatic Resource Growth') },
       // Three cravings, not one. As a single option this matched 60% of the
       // shelf, so choosing it barely moved the ranking: it lumped together
@@ -238,9 +238,9 @@ export const QUESTIONS = [
       // and Boss Monster whose only other mechanic tag is Hand Management.
       { id: 'deckbuild', label: 'Deck & bag building',
         match: (g) => mech(g, 'Deck Construction', 'Deck, Bag') },
-      { id: 'draft', label: 'Drafting & picking',
+      { id: 'draft', label: 'Drafting',
         match: (g) => mech(g, 'Drafting') },
-      { id: 'cardplay', label: 'Playing a hand of cards',
+      { id: 'cardplay', label: 'Card play',
         match: (g) =>
           mech(g, 'Multi-Use Cards', 'Card Play', 'Command Cards', 'Campaign / Battle Card', 'Move Through Deck') ||
           (mech(g, 'Hand Management') && cat(g, 'Card Game')) },
@@ -293,7 +293,7 @@ export const QUESTIONS = [
     type: 'single',
     options: [
       { id: 'same', label: 'Same for everyone', match: (g) => !isAsymmetric(g) },
-      { id: 'asym', label: 'Unique roles & factions', match: isAsymmetric },
+      { id: 'asym', label: 'Different roles or factions', match: isAsymmetric },
     ],
   },
 ];
