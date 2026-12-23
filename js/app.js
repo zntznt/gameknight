@@ -415,6 +415,10 @@ function renderLive() {
   live.appendChild(el('span', 'gk-live__total', `/ ${total}`));
   out.appendChild(live);
 
+  // Only written when it changes, so other clicks are not read out.
+  const status = `${games.length} of ${total} games fit`;
+  if ($('#gkStatus').textContent !== status) $('#gkStatus').textContent = status;
+
   if (anyFilters()) {
     const clear = el('button', 'gk-clear', 'clear');
     clear.type = 'button';
@@ -457,6 +461,7 @@ function renderShelves() {
     // load.
     const monogram = (col.label || col.bggUser || '?').trim().charAt(0).toUpperCase();
     const avatar = el('span', 'gk-shelf__avatar');
+    avatar.setAttribute('aria-hidden', 'true');
     if (col.avatar && !state.failed[`av:${col.id}`]) {
       const img = el('img');
       img.src = col.avatar;
@@ -488,6 +493,7 @@ function renderShelves() {
     link.target = '_blank';
     link.rel = 'noopener';
     link.title = col.bggUser ? `${col.bggUser} on BoardGameGeek` : 'BoardGameGeek';
+    link.setAttribute('aria-label', link.title);
     wrap.appendChild(link);
 
     grid.appendChild(wrap);

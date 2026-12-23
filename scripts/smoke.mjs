@@ -83,6 +83,19 @@ try {
   await phone.close();
   console.log('✓ only scrolls after a pick');
 
+  // Only the short count is announced, not the button for every game.
+  const announced = page.locator('[aria-live], [role="status"]');
+  const status = async () => (await announced.allTextContents()).join(' ').trim();
+  assert.equal(await page.locator('[aria-live] button, [role="status"] button').count(), 0,
+    'the button for every game is inside a live region');
+  const countAtStart = await status();
+  assert.match(countAtStart, /^\d+ of \d+ games fit$/);
+  await page.locator('.gk-chip', { hasText: '8+' }).first().click();
+  assert.notEqual(await status(), countAtStart, 'a limit did not update the announced count');
+  await page.locator('.gk-clear').click();
+  assert.equal(await status(), countAtStart);
+  console.log('✓ announces only the count');
+
   const full = await poolSize();
   const shelf = page.locator('button:has(.gk-shelf__label)').first();
   await shelf.click();

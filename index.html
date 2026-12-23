@@ -63,7 +63,12 @@
           </svg>
         </a>
       </div>
-      <div class="gk-headrow gk-headrow--live" id="gkLive" aria-live="polite"></div>
+      <div class="gk-headrow gk-headrow--live" id="gkLive"></div>
+      <!--
+        Read out by screen readers when the count changes. Separate from the row
+        above, which has a button for every game and is rebuilt on every click.
+      -->
+      <p class="gk-sr" id="gkStatus" role="status"></p>
     </header>
 
     <div id="gkRoot"></div>
