@@ -253,7 +253,7 @@ a:hover { color: var(--accent); }
 .gk-main {
   max-width: 900px;
   margin: 0 auto;
-  padding: 20px 16px 92px;
+  padding: 20px 16px 116px; /* clears the action bar at its tallest */
   display: grid;
   gap: 24px;
 }
@@ -491,6 +491,8 @@ main h1:focus { outline: none; }
 .gk-chip:hover { border-color: var(--ink); }
 .gk-chip--on { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
 .gk-chip--empty { opacity: 0.5; }
+.gk-chip:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
+.gk-hint { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
 .gk-chip__sub { font-family: var(--mono); font-size: 9px; opacity: 0.7; letter-spacing: 0.04em; }
 /* A limit that would leave nothing flags its count, same as a want option.
    Full opacity so the vermilion actually reads against the dimmed chip. */
@@ -508,6 +510,7 @@ main h1:focus { outline: none; }
   border-top: 1px solid var(--line);
   padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
 }
+.gk-bar__note { margin-bottom: 6px; text-align: center; font-size: 13px; color: var(--ink-2); }
 .gk-bar__inner { max-width: 900px; margin: 0 auto; display: flex; }
 .gk-deal {
   flex: 1 1 auto;
@@ -621,6 +624,11 @@ main h1:focus { outline: none; }
 .gk-tag--fit { color: var(--paper-hi); background: var(--fit); border-color: var(--fit); }
 /* Quieter than the rest: it qualifies the verdict rather than praising it. */
 .gk-tag--muted { color: var(--muted); border-style: dashed; }
+
+/* Which wants the tags' "matches 2 of 3" is counting. */
+.gk-why { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.gk-why:empty { display: none; }
+.gk-why__has { color: var(--fit); }
 
 /* --- empty verdict -------------------------------------------------------- */
 .gk-empty { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper-hi); padding: 26px; display: grid; gap: 12px; }

@@ -143,6 +143,28 @@ export function answeredWants(answers) {
   return QUESTIONS.filter((q) => (answers[q.id] || []).length > 0).length;
 }
 
+// The best score anything in the pool reaches, and how many games reach it.
+export function bestFit(games, answers) {
+  const scores = games.map((g) => fitScore(g, answers));
+  const score = Math.max(0, ...scores);
+  return { score, count: scores.filter((s) => s === score).length };
+}
+
+// The same tally as fitScore, in words: the chosen options this game has, and
+// the answered questions it misses. A question with several options ticked is
+// satisfied by any of them, so only a question with none counts as missed.
+export function fitReasons(g, answers) {
+  const has = [];
+  const misses = [];
+  for (const q of QUESTIONS) {
+    const chosen = q.options.filter((o) => (answers[q.id] || []).includes(o.id));
+    const hits = chosen.filter((o) => o.match(g));
+    if (hits.length) has.push(...hits.map((o) => o.label));
+    else if (chosen.length) misses.push(chosen.map((o) => o.label).join(' or '));
+  }
+  return { has, misses };
+}
+
 /* ---------------------------------------------------------- limit fit -- */
 // Complexity and time are both ceilings: they ask what you are WILLING to
 // spend, so lighter and shorter games survive the filter. These score how close

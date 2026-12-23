@@ -180,6 +180,30 @@ function tagsFor(g, isHero) {
   return out;
 }
 
+// Spells out "matches 2 of 3 wants": which two, and which one it lacks.
+function whyBlock(g) {
+  const { has, misses } = rank.fitReasons(g, state.answers);
+  const block = el('div', 'gk-why');
+  if (has.length) block.appendChild(el('div', 'gk-why__has', `Has: ${has.join(', ')}`));
+  if (misses.length) block.appendChild(el('div', null, `Misses: ${misses.join(', ')}`));
+  return block;
+}
+
+// Wants never move the header count, since they only rank, so without this a
+// pick looks like it did nothing. Says how well the shelf can answer, and leaves
+// the actual game for the verdict.
+function fitNote() {
+  const asked = answeredWants();
+  const pool = remaining();
+  if (!asked || !pool.length) return '';
+  const { score, count } = rank.bestFit(pool, state.answers);
+  if (!score) return asked === 1 ? 'No game here matches that want' : 'No game here matches any of your wants';
+  const games = count === 1 ? '1 game matches' : `${count} games match`;
+  if (score < asked) return `Closest: ${games} ${score} of ${asked} wants`;
+  if (asked === 1) return `${games} your want`;
+  return asked === 2 ? `${games} both wants` : `${games} all ${asked} wants`;
+}
+
 function ownersLine(g) {
   const cols = (state.data && state.data.collections) || [];
   const names = (g.owners || []).map((id) => (cols.find((c) => c.id === id) || {}).label || id);
@@ -410,7 +434,9 @@ function renderLive() {
 
   const strip = el('div', 'gk-strip');
   if (games.length === 0) {
-    strip.appendChild(el('div', 'gk-strip__empty', 'Nothing fits. Something has to give.'));
+    strip.appendChild(el('div', 'gk-strip__empty', state.selected.length
+      ? 'Nothing fits. Something has to give.'
+      : 'Pick a shelf to start.'));
   } else {
     games.forEach((g) => {
       const btn = tile(g, 34, 'button');
@@ -476,7 +502,7 @@ function renderShelves() {
 
     grid.appendChild(wrap);
   });
-  return makeSection('00', 'Whose shelves are we raiding?', true, grid);
+  return makeSection('00', 'Whose shelves are we raiding?', state.selected.length > 0, grid);
 }
 
 /* --- the wants ------------------------------------------------------------ */
@@ -540,12 +566,13 @@ function renderWants() {
 // `zeroSub` turns the sub-line vermilion, matching the want options: a choice
 // that would leave nothing dims AND flags its count. The sort section's sub-line is a
 // text hint rather than a count, so it never sets this.
-function chip({ label, sub, on, empty, zeroSub, onClick }) {
+function chip({ label, sub, on, empty, zeroSub, disabled = false, onClick }) {
   const btn = el('button', `gk-chip${on ? ' gk-chip--on' : ''}${empty ? ' gk-chip--empty' : ''}`);
   btn.type = 'button';
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.disabled = disabled;
   btn.appendChild(el('span', null, label));
-  btn.appendChild(el('span', `gk-chip__sub${zeroSub ? ' gk-chip__sub--zero' : ''}`, sub));
+  if (sub) btn.appendChild(el('span', `gk-chip__sub${zeroSub ? ' gk-chip__sub--zero' : ''}`, sub));
   btn.onclick = onClick;
   return btn;
 }
@@ -602,20 +629,23 @@ function renderLimits() {
     )
   );
 
-  // 06 · how well it needs to play at that count (always present)
+  // 06 · how well it needs to play at that count. Always present, but there is
+  // nothing to judge until a count is picked, so it waits rather than offering
+  // three choices that all do nothing.
   {
     const ctx = ctxFor('players');
     const grid = el('div', 'gk-chips');
     [['best', 'Best'], ['rec', 'Recommended'], ['supported', 'Box supports']].forEach(([val, label]) => {
       const on = c.playerFit === val;
-      const count = c.players ? ctx.filter((g) => fitsPlayers(g, c.players, val)).length : ctx.length;
+      const count = ctx.filter((g) => fitsPlayers(g, c.players, val)).length;
       grid.appendChild(
         chip({
           label,
-          sub: String(count),
+          sub: c.players ? String(count) : '',
           on,
           empty: count === 0 && !on,
           zeroSub: count === 0 && !on,
+          disabled: !c.players,
           onClick: () => {
             const was = c.playerFit;
             setConstraint({ playerFit: val });
@@ -627,7 +657,10 @@ function renderLimits() {
     const title = c.players
       ? `How well does it need to play at ${c.players === 8 ? '8+' : c.players}?`
       : 'How well does it need to play at our count?';
-    out.appendChild(makeSection(SECTIONS.fit, title, !!c.players, grid));
+    const fitBody = el('div');
+    if (!c.players) fitBody.appendChild(el('p', 'gk-hint', 'Pick how many are playing first.'));
+    fitBody.appendChild(grid);
+    out.appendChild(makeSection(SECTIONS.fit, title, !!c.players, fitBody));
   }
 
   // 07 · weight
@@ -743,6 +776,8 @@ function buildBoard() {
   main.appendChild(renderLimits());
 
   const bar = el('div', 'gk-bar');
+  const note = fitNote();
+  if (note) bar.appendChild(el('div', 'gk-bar__note', note));
   const inner = el('div', 'gk-bar__inner');
   const deal = el('button', 'gk-deal');
   deal.type = 'button';
@@ -828,6 +863,7 @@ function buildVerdict() {
   text.appendChild(el('h1', 'gk-hero__title', hero.name));
   text.appendChild(el('div', 'gk-hero__meta', metaLine(hero)));
   text.appendChild(tagRow(hero, true));
+  text.appendChild(whyBlock(hero));
   const owners = ownersLine(hero);
   if (owners) text.appendChild(el('div', 'gk-hero__owners', owners));
   row.appendChild(text);
@@ -911,6 +947,7 @@ function renderSheet() {
 
   const body = el('div', 'gk-sheet__body');
   body.appendChild(tagRow(g));
+  body.appendChild(whyBlock(g));
   const owners = ownersLine(g);
   if (owners) body.appendChild(el('div', 'gk-sheet__owners', owners));
   const foot = el('div', 'gk-sheet__foot');
