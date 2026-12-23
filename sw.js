@@ -34,6 +34,7 @@ const SHELL = [
   './js/app.js',
   './js/data.js',
   './js/questions.js',
+  './js/ranking.js',
   './data/games.json',
   './manifest.webmanifest',
   './icons/icon-192.png',
