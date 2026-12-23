@@ -29,10 +29,15 @@ const TYPES = {
 
 // Its own server, so it can be shut down for the offline check. no-store keeps
 // the HTTP cache from covering for a file the service worker failed to precache.
+// `hang` accepts requests and never answers, like a phone with a weak signal.
+let hang = false;
+let failData = false;
 const server = createServer(async (req, res) => {
+  if (hang) return;
   const { pathname } = new URL(req.url, 'http://localhost');
   const path = pathname === '/' ? '/index.html' : pathname;
   try {
+    if (failData && path.endsWith('games.json')) throw new Error('told to fail');
     const body = await readFile(new URL(`..${path}`, import.meta.url));
     res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'text/plain', 'cache-control': 'no-store' });
     res.end(body);
@@ -156,6 +161,33 @@ try {
 
   // `ready` resolves once the worker is active, which is after it has precached.
   await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
+  hang = true;
+  await page.reload({ waitUntil: 'commit' });
+  await page.locator('.gk-option').first().waitFor();
+  hang = false;
+  console.log('✓ opens from the saved copy when the connection hangs');
+
+  // Fonts come from another site, which can hang on its own.
+  const noFonts = await browser.newPage();
+  noFonts.setDefaultTimeout(10000);
+  await noFonts.route('**/fonts.googleapis.com/**', () => {});
+  await noFonts.goto(page.url(), { waitUntil: 'commit' });
+  await noFonts.locator('.gk-option').first().waitFor();
+  await noFonts.close();
+  console.log('✓ does not wait for the fonts');
+
+  failData = true;
+  const failed = await browser.newPage();
+  failed.setDefaultTimeout(10000);
+  await failed.goto(page.url());
+  const retry = failed.getByRole('button', { name: 'Try again' });
+  await retry.waitFor();
+  failData = false;
+  await retry.click();
+  await failed.locator('.gk-option').first().waitFor();
+  await failed.close();
+  console.log('✓ can try again after a failed load');
+
   server.closeAllConnections();
   await new Promise((done) => { server.close(done); });
   await page.reload();

@@ -4,7 +4,7 @@
 // The site is published on every push to main and games.json changes every
 // week, so visitors must not be stuck with old files:
 //
-//   navigations and games.json  network first, cache only if that fails
+//   navigations and games.json  network first, cache if that fails or hangs
 //   everything else same-origin from the cache, then updated in the background,
 //                               so an old file is used at most once
 //   cross-origin                left to the browser
@@ -18,6 +18,9 @@
 
 const VERSION = 'v1';
 const CACHE = `gameknight-${VERSION}`;
+// How long to wait for the network before using the saved copy, in ms. A weak
+// signal can leave a request hanging without ever failing.
+const NETWORK_WAIT = 3000;
 
 // What the page needs to open offline. The paths are relative, so they also
 // work from a repo subpath.
@@ -58,19 +61,23 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-async function networkFirst(request) {
+async function networkFirst(event) {
+  const { request } = event;
   const cache = await caches.open(CACHE);
-  try {
-    const response = await fetch(request);
-    if (response && response.ok) await cache.put(request, response.clone());
+  // For a page that is not cached, for example with a ?query, open the app.
+  const saved = (await cache.match(request))
+    || (request.mode === 'navigate' && (await cache.match('./index.html')));
+
+  const network = fetch(request).then(async (response) => {
+    if (response.ok) await cache.put(request, response.clone());
     return response;
-  } catch {
-    const hit = await cache.match(request);
-    if (hit) return hit;
-    // Offline, on a URL that is not cached: open the app anyway.
-    const shell = await cache.match('./index.html');
-    return shell || Response.error();
-  }
+  });
+  if (!saved) return network;
+
+  // Lets a slow download finish and update the cache for next time.
+  event.waitUntil(network.catch(() => {}));
+  const timeout = new Promise((resolve) => { setTimeout(resolve, NETWORK_WAIT, saved); });
+  return Promise.race([network.catch(() => saved), timeout]);
 }
 
 async function staleWhileRevalidate(request) {
@@ -96,5 +103,5 @@ self.addEventListener('fetch', (event) => {
 
   const isData = url.pathname.endsWith('/data/games.json');
   const isNavigation = request.mode === 'navigate';
-  event.respondWith(isNavigation || isData ? networkFirst(request) : staleWhileRevalidate(request));
+  event.respondWith(isNavigation || isData ? networkFirst(event) : staleWhileRevalidate(request));
 });
