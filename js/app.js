@@ -296,15 +296,16 @@ function checkIdle() {
 }
 
 /* --------------------------------------------------------------- render -- */
+// Every click changes state through here. The exceptions are not clicks: boot()
+// loads the data, and markFailed() records a broken image.
+// Any change to a filter, a shelf, or the sort must also pass pickId: null, to
+// drop the manual pick.
 function setState(patch) {
   Object.assign(state, patch);
   render();
 }
-// Any change to a filter, a shelf, or the sort clears the manual pick.
 function setConstraint(patch) {
-  Object.assign(state.constraints, patch);
-  state.pickId = null;
-  render();
+  setState({ constraints: { ...state.constraints, ...patch }, pickId: null });
 }
 
 function sectionHead(num, title, answered) {
@@ -399,11 +400,10 @@ function renderShelves() {
     btn.appendChild(text);
     btn.appendChild(el('span', 'gk-shelf__dot'));
     btn.onclick = () => {
-      state.selected = on
+      const selected = on
         ? state.selected.filter((x) => x !== col.id)
         : [...state.selected, col.id];
-      state.pickId = null;
-      render();
+      setState({ selected, pickId: null });
     };
     wrap.appendChild(btn);
 
@@ -465,9 +465,7 @@ function renderWants() {
           else cur.add(o.id);
           next = [...cur];
         }
-        state.answers = { ...state.answers, [q.id]: next };
-        state.pickId = null;
-        render();
+        setState({ answers: { ...state.answers, [q.id]: next }, pickId: null });
         if (firstPick) advanceFrom(num); // later picks must not move the page
       };
       grid.appendChild(btn);
@@ -876,10 +874,11 @@ function renderSheet() {
 }
 
 function resetAll() {
-  state.answers = {};
-  state.pickId = null;
-  state.constraints = { players: null, playerFit: 'rec', wKey: 'any', maxTime: null, minAge: null };
-  render();
+  setState({
+    answers: {},
+    pickId: null,
+    constraints: { players: null, playerFit: 'rec', wKey: 'any', maxTime: null, minAge: null },
+  });
 }
 
 function render() {
