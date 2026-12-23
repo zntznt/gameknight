@@ -12,8 +12,11 @@
 
 // --- matching helpers -------------------------------------------------------
 const norm = (s) => (s || '').toLowerCase();
-const anyIncludes = (arr, needles) =>
-  Array.isArray(arr) && arr.some((v) => needles.some((n) => norm(v).includes(norm(n))));
+const anyIncludes = (arr, needles) => {
+  if (!Array.isArray(arr)) return false;
+  const all = arr.map(norm).join('\n');
+  return needles.some((n) => all.includes(norm(n)));
+};
 const cat = (g, ...needles) => anyIncludes(g.categories, needles);
 const mech = (g, ...needles) => anyIncludes(g.mechanics, needles);
 

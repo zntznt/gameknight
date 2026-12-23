@@ -69,7 +69,6 @@ export function parseThing(it) {
     name: primary.value || 'Unknown',
     year: num(it.yearpublished?.value),
     thumbnail: it.thumbnail || '',
-    image: it.image || '',
     minPlayers: num(it.minplayers?.value),
     maxPlayers: num(it.maxplayers?.value),
     minTime: num(it.minplaytime?.value),

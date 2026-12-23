@@ -42,7 +42,6 @@ test('a full game parses into the shape games.json holds', () => {
     name: 'Rock & Roll',
     year: 2019,
     thumbnail: 'https://example.com/t.jpg',
-    image: 'https://example.com/i.jpg',
     minPlayers: 1,
     maxPlayers: 4,
     minTime: 60,
