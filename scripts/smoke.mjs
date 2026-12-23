@@ -96,6 +96,20 @@ try {
   assert.equal(await status(), countAtStart);
   console.log('✓ announces only the count');
 
+  // The first Tab stop skips the games in the header, and keeps the answers.
+  await page.locator('.gk-option').first().click();
+  const url = page.url();
+  await page.reload();
+  await page.locator('.gk-option').first().waitFor();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator(':focus').innerText(), 'Skip the list of games');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('.gk-shelf__btn:focus').count(), 1, 'the skip button did not lead to the questions');
+  assert.equal(page.url(), url, 'the skip button changed the URL');
+  await page.locator('.gk-clear').click();
+  console.log('✓ the skip button leads to the questions');
+
   const full = await poolSize();
   const shelf = page.locator('button:has(.gk-shelf__label)').first();
   await shelf.click();
