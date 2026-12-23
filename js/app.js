@@ -49,6 +49,7 @@ const state = {
   sortBy: 'rating', // 'rating' | 'rank' | 'plays'
   pickId: null, // manual "Deal another" choice
   sheetGame: null,
+  showAll: false, // the whole shortlist, or just the top of it
   failed: {}, // game ids whose thumbnail 404'd
 };
 
@@ -64,6 +65,8 @@ const SECTIONS = ['players', 'fit', 'weight', 'time', 'age', 'sort'].reduce(
 
 // How many of the top-ranked games "Deal another" chooses between.
 const DEAL_WINDOW = 10;
+// How many runners-up the verdict lists before "Show all".
+const SHORTLIST = 10;
 
 // The ordering rules live in ranking.js as pure functions, so they can be
 // tested without a browser. What follows is only the plumbing: each wrapper
@@ -341,7 +344,7 @@ let goingBack = false; // history.back() is async; a double press must not go tw
 function openVerdict() {
   boardY = window.scrollY;
   history.pushState({ view: 'verdict' }, '');
-  setState({ view: 'verdict' });
+  setState({ view: 'verdict', showAll: false });
   window.scrollTo({ top: 0 });
 }
 
@@ -892,7 +895,7 @@ function buildVerdict() {
     sec.appendChild(head);
 
     const rows = el('div', 'gk-rows');
-    rest.forEach((g) => {
+    (state.showAll ? rest : rest.slice(0, SHORTLIST)).forEach((g) => {
       const btn = el('button', 'gk-row');
       btn.type = 'button';
       btn.appendChild(tile(g, 44));
@@ -907,6 +910,16 @@ function buildVerdict() {
       rows.appendChild(btn);
     });
     sec.appendChild(rows);
+    if (!state.showAll && rest.length > SHORTLIST) {
+      const more = el('button', 'gk-more', `Show all ${rest.length}`);
+      more.type = 'button';
+      more.onclick = () => {
+        setState({ showAll: true });
+        // This button is gone now, so carry on from the first row it revealed.
+        document.querySelectorAll('.gk-row')[SHORTLIST].focus({ preventScroll: true });
+      };
+      sec.appendChild(more);
+    }
     main.appendChild(sec);
   }
 

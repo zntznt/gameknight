@@ -11,8 +11,9 @@
   --line-strong: #c9bca5; /* card borders, header tiles */
   --ink: #191612; /* text, selected fill */
   --ink-2: #4a423a; /* secondary text, tag text */
-  --muted: #7c7266; /* labels, meta, mono micro-copy */
+  --muted: #6b6257; /* labels, meta, mono micro-copy */
   --accent: #d8452f; /* move marker */
+  --accent-text: #b8351f; /* the same red, dark enough to read as small text */
   --fit: #3c6e52; /* "best at N" when it matches the chosen count */
 
   --serif: "Instrument Serif", Georgia, serif;
@@ -186,7 +187,7 @@ a:hover { color: var(--accent); }
   flex: 0 0 auto;
   font: inherit;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -241,7 +242,7 @@ a:hover { color: var(--accent); }
 
 .gk-tile--34 { width: 34px; height: 34px; border-radius: 3px; padding: 0; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
 .gk-tile--34:hover { transform: translateY(-2px); border-color: var(--ink); }
-.gk-tile--34 .gk-tile__ini { font-size: 10px; }
+.gk-tile--34 .gk-tile__ini { font-size: 11px; }
 .gk-tile--44 { width: 44px; height: 44px; border-radius: 4px; }
 .gk-tile--44 .gk-tile__ini { font-size: 12px; }
 .gk-tile--72 { width: 72px; height: 72px; border-radius: 5px; }
@@ -342,7 +343,7 @@ main h1:focus { outline: none; }
   display: grid;
   place-items: center;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   background: transparent;
   color: var(--muted);
@@ -465,7 +466,7 @@ main h1:focus { outline: none; }
 .gk-option__label { font-weight: 600; font-size: 14px; line-height: 1.2; flex: 1 1 auto; }
 .gk-option__count { font-family: var(--mono); font-size: 11px; font-weight: 700; flex: 0 0 auto; color: var(--muted); }
 .gk-option--on .gk-option__count { color: var(--paper); }
-.gk-option__count--zero { color: var(--accent); }
+.gk-option__count--zero { color: var(--accent-text); }
 
 /* --- 06–11 limits --------------------------------------------------------- */
 /* auto-fit so chips fill the row evenly rather than trailing off ragged-left */
@@ -493,10 +494,10 @@ main h1:focus { outline: none; }
 .gk-chip--empty { opacity: 0.5; }
 .gk-chip:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
 .gk-hint { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
-.gk-chip__sub { font-family: var(--mono); font-size: 9px; opacity: 0.7; letter-spacing: 0.04em; }
+.gk-chip__sub { font-family: var(--mono); font-size: 11px; opacity: 0.7; letter-spacing: 0.04em; }
 /* A limit that would leave nothing flags its count, same as a want option.
    Full opacity so the vermilion actually reads against the dimmed chip. */
-.gk-chip__sub--zero { color: var(--accent); opacity: 1; }
+.gk-chip__sub--zero { color: var(--accent-text); opacity: 1; }
 
 /* ========================================================= action bar ===== */
 .gk-bar {
@@ -511,7 +512,8 @@ main h1:focus { outline: none; }
   padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
 }
 .gk-bar__note { margin-bottom: 6px; text-align: center; font-size: 13px; color: var(--ink-2); }
-.gk-bar__inner { max-width: 900px; margin: 0 auto; display: flex; }
+/* 900px less .gk-main's side padding, so the button lines up with the board. */
+.gk-bar__inner { max-width: 868px; margin: 0 auto; display: flex; }
 .gk-deal {
   flex: 1 1 auto;
   font: inherit;
@@ -572,10 +574,10 @@ main h1:focus { outline: none; }
 .gk-hero__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
 .gk-hero__labeltext {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .gk-hero__row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
@@ -611,7 +613,7 @@ main h1:focus { outline: none; }
 .gk-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .gk-tag {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border: 1px solid var(--line);
@@ -652,11 +654,11 @@ main h1:focus { outline: none; }
 .gk-shortlist { display: grid; gap: 10px; }
 .gk-shortlist__head { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .gk-shortlist__title {
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em;
   text-transform: uppercase; color: var(--ink); font-weight: 700;
 }
-.gk-shortlist__count { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-.gk-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2px; }
+.gk-shortlist__count { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.gk-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 2px; }
 .gk-row {
   text-align: left;
   font: inherit;
@@ -687,6 +689,22 @@ main h1:focus { outline: none; }
   color: var(--ink);
 }
 .gk-row__tag--fit { color: var(--fit); }
+
+.gk-more {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-hi);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+.gk-more:hover { border-color: var(--ink); }
 
 /* ======================================================== quick-look ====== */
 .gk-sheet-backdrop {
