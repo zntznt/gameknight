@@ -1,7 +1,7 @@
 {
   "name": "Gameknight",
   "short_name": "Gameknight",
-  "description": "Filter your BoardGameGeek collections down to the one game you should play tonight.",
+  "description": "Pick a game for tonight from your BoardGameGeek collection.",
   "start_url": "./",
   "scope": "./",
   "id": "./",

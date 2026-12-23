@@ -75,7 +75,7 @@ try {
   await page.locator('.gk-deal').click();
   const pick = await page.locator('.gk-hero__title').innerText();
   assert.ok(pick.trim(), 'the verdict should name a game');
-  await page.getByRole('button', { name: 'Deal another' }).click();
+  await page.getByRole('button', { name: 'Pick another' }).click();
   assert.notEqual(await page.locator('.gk-hero__title').innerText(), pick, 'dealing again should change the game');
   console.log('✓ names a game, and deals another');
 
