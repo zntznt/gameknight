@@ -196,12 +196,15 @@ export const playsThisMonth = (g) => g.playsThisMonth || 0;
 
 // By wants matched. The chosen score is used among games that match equally.
 export function sortGames(games, { answers, constraints, sortBy }) {
+  // Scored once per game here, because the comparison runs many times per game.
+  const fits = new Map(games.map((g) => [g, fitScore(g, answers)]));
+  const lims = new Map(games.map((g) => [g, limitFit(g, constraints)]));
   return games.slice().sort((a, b) => {
-    const fit = fitScore(b, answers) - fitScore(a, answers);
+    const fit = fits.get(b) - fits.get(a);
     if (fit) return fit;
     // Then by how close the complexity and length are to what you chose, so a
     // medium two hour game comes before a short, light one.
-    const lim = limitFit(b, constraints) - limitFit(a, constraints);
+    const lim = lims.get(b) - lims.get(a);
     if (lim) return lim;
     if (sortBy === 'plays') {
       const d = playsThisMonth(b) - playsThisMonth(a);
