@@ -1,7 +1,7 @@
 name: Fetch BGG collections
 
-# Bakes your friends' BoardGameGeek collections into data/games.json.
-# Runs on demand and on a weekly schedule. Commits the refreshed JSON.
+# Downloads the BoardGameGeek collections and commits them to data/games.json.
+# Runs every week, or when started by hand.
 
 on:
   workflow_dispatch: {}

@@ -1,12 +1,10 @@
-// app.js. Gameknight.
+// app.js. The interface.
 //
-// One scrolling board of numbered sections (00 shelves, then the wants, then
-// the limits), and a verdict view with tonight's pick. Nothing selected in a
-// section means that section simply doesn't filter. There is no skip control.
+// A page of numbered sections (00 shelves, then the wants, then the limits) and
+// a results view. A section with nothing selected has no effect.
 //
-// Rendering is a full rebuild of each root on every state change. At collection
-// scale (tens to low hundreds of games) that stays well inside a frame and
-// keeps the data flow obvious; the strip's scroll offset is carried across.
+// Every state change rebuilds each root. With a few hundred games that is fast
+// enough. The strip's scroll position is kept.
 
 import { loadData, poolFor, applyFilters } from './data.js';
 import { QUESTIONS, WEIGHT_BUCKETS } from './questions.js';
@@ -23,9 +21,8 @@ const el = (tag, cls, text) => {
 };
 const frag = () => document.createDocumentFragment();
 
-// The mark as an inline SVG, so anywhere the app draws the knight draws the same
-// one. Kept in step with icons/knight.svg and index.html by hand; there is one
-// path and no build step to derive it.
+// The knight as inline SVG. The same path is in icons/knight.svg and
+// index.html, so change all three together.
 const KNIGHT_VIEWBOX = '523.862 373.852 1085.178 1304.128';
 const KNIGHT_PATH = document.querySelector('.gk-mark svg path')?.getAttribute('d') || '';
 function knightGlyph(cls) {
@@ -54,9 +51,8 @@ const state = {
   failed: {}, // game ids whose thumbnail 404'd
 };
 
-// Section numbers: 00 is the shelves, then one per want, then the limits.
-// Derived from QUESTIONS.length so adding or removing a want renumbers the
-// limits automatically instead of silently colliding with a want's number.
+// Section numbers: 00 is the shelves, then the wants, then the limits. Counted
+// from QUESTIONS.length, so adding a want renumbers the limits.
 const num2 = (n) => String(n).padStart(2, '0');
 const LIMITS_START = QUESTIONS.length + 1;
 const SECTIONS = ['players', 'fit', 'weight', 'time', 'age', 'sort'].reduce(
@@ -69,10 +65,8 @@ const DEAL_WINDOW = 10;
 // How many runners-up the verdict lists before "Show all".
 const SHORTLIST = 10;
 
-// The ordering rules live in ranking.js as pure functions, so they can be
-// tested without a browser. What follows is only the plumbing: each wrapper
-// hands the current state to one of them, which keeps every call site below
-// unchanged and keeps `state` from leaking into the rules themselves.
+// The sorting rules are in ranking.js, so they can be tested without a browser.
+// These wrappers pass them the current state.
 const { TIME_CAPS, timeOf, fitsPlayers, isBestAt, playsThisMonth } = rank;
 
 const constraintPreds = (c = state.constraints, skip = null) => rank.constraintPreds(c, skip);
@@ -86,7 +80,7 @@ function basePool() {
   return poolFor(state.data, state.selected);
 }
 
-// Only the limits remove games. Wants never eliminate; see fitScore.
+// Only the limits remove games. Wants affect the order; see fitScore.
 function remaining() {
   return applyFilters(basePool(), constraintPreds());
 }
@@ -145,9 +139,8 @@ function sortTag(g, short) {
   return short ? `★ ${g.rating.toFixed(1)}` : `★ ${g.rating.toFixed(1)} rating`;
 }
 
-// How many OTHER survivors match exactly as many wants as this one. Recomputed
-// rather than cached because the pool changes with every limit, and at shelf
-// scale the whole board is rebuilt on each render anyway.
+// How many other games match exactly as many wants as this one. Not cached,
+// because it changes with every limit.
 function tiedAtFit(g, got) {
   return remaining().filter((x) => x.id !== g.id && fitScore(x) === got).length;
 }
@@ -155,8 +148,7 @@ function tiedAtFit(g, got) {
 function tagsFor(g, isHero) {
   const n = state.constraints.players;
   const out = [{ text: sortTag(g), cls: 'gk-tag--sort' }];
-  // Show how the pick answered your wants, so the ordering is explainable
-  // rather than mysterious. Only meaningful once a want has been expressed.
+  // Shows how many preferences the game matches, once there are any.
   const asked = answeredWants();
   if (asked > 0) {
     const got = fitScore(g);
@@ -164,11 +156,9 @@ function tagsFor(g, isHero) {
       text: `matches ${got} of ${asked} preference${asked === 1 ? '' : 's'}`,
       cls: got === asked ? 'gk-tag--fit' : '',
     });
-    // "matches 1 of 1" reads like the game was singled out. With one want
-    // answered a median of 40 other games match just as well, and the sort
-    // metric alone picked between them. Saying so is the honest version, and it
-    // is the difference between a verdict that was earned and one that was a
-    // coin flip. Only shown on the hero card, where the claim is being made.
+    // With one preference set, a median of 40 other games match just as well
+    // and only the sort score separates them. So the main card says how many
+    // games are tied.
     const alsoTied = isHero ? tiedAtFit(g, got) : 0;
     if (alsoTied > 0) out.push({ text: `tied with ${alsoTied} other${alsoTied === 1 ? '' : 's'}`, cls: 'gk-tag--muted' });
   }
@@ -184,7 +174,8 @@ function tagsFor(g, isHero) {
   return out;
 }
 
-// Spells out "matches 2 of 3 preferences": which two, and which one it lacks.
+// The detail behind "matches 2 of 3 preferences": which ones match and which
+// don't.
 function whyBlock(g) {
   const { has, misses } = rank.fitReasons(g, state.answers);
   const block = el('div', 'gk-why');
@@ -193,9 +184,8 @@ function whyBlock(g) {
   return block;
 }
 
-// Wants never move the header count, since they only rank, so without this a
-// pick looks like it did nothing. Says how well the shelf can answer, and leaves
-// the actual game for the verdict.
+// Wants don't change the count in the header, so this shows that a choice did
+// something: how many games match it. It does not name a game.
 function fitNote() {
   const asked = answeredWants();
   const pool = remaining();
@@ -219,9 +209,8 @@ function initialsFor(g) {
   return (g.name || '?').replace(/[^A-Za-z0-9 ]/g, '').trim().slice(0, 2).toUpperCase() || '?';
 }
 
-// A dead thumbnail is remembered per game id so the monogram sticks. Failures
-// arrive in bursts (a whole strip at once), so coalesce them into one re-render
-// instead of one per image.
+// Remembers thumbnails that failed to load, so the monogram stays. A whole
+// strip often fails at once, so the failures share one re-render.
 let failTimer = null;
 function markFailed(id) {
   if (state.failed[id]) return;
@@ -254,8 +243,8 @@ function tagRow(g, isHero) {
 }
 
 /* --------------------------------------------------- guided scroll ------- */
-// Advances on a section's FIRST pick, disarms when the reader takes over,
-// re-arms (and pulls the nearest section square) after an idle pause.
+// Scrolls on after the first pick in a section. Stops when the reader scrolls,
+// and starts again after a pause, lining up the nearest section.
 const guide = { armed: true, progScroll: false, scrollRef: 0, lastActivity: Date.now(), timer: null };
 
 const headerH = () => {
@@ -274,8 +263,8 @@ function scrollToSection(i, correct = true) {
   window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
   clearTimeout(guide.timer);
   guide.timer = setTimeout(() => {
-    // The target can shift while we travel (revealing a control grows the page),
-    // so land, re-measure, and correct once.
+    // The target can move during the scroll if the page grows, so measure again
+    // at the end and correct once.
     const now = sectionEls()[i];
     if (correct && now && Math.abs(now.getBoundingClientRect().top - anchor) > 24) {
       scrollToSection(i, false);
@@ -381,8 +370,8 @@ function goBack() {
 
 function onPopState(e) {
   goingBack = false;
-  // Every entry this app makes has state. One without is a link opened in this
-  // tab, or a hash edited by hand, so take the answers from it.
+  // Every entry made by the app has state. One without it is a link opened in
+  // this tab or a hash edited by hand, so read the answers from the hash.
   const { view, sheet } = e.state || { view: 'board', sheet: null };
   const moved = view !== state.view;
   const answers = e.state ? {} : { ...fromHash(location.hash, shelfIds()), pickId: null };
@@ -390,10 +379,10 @@ function onPopState(e) {
   if (moved) window.scrollTo({ top: view === 'board' ? boardY : 0 });
 }
 
-// Every render replaces the DOM, which would drop keyboard focus to the top of
-// the page. So note which control had it, and give it to that one's replacement.
-// Position within its root is enough of an identity: a click never reorders the
-// controls around itself. The class check catches a control that has gone.
+// Rendering replaces the DOM, which would lose keyboard focus. So note which
+// control had it and focus its replacement. Its position within its root is
+// enough to find it, because a click never reorders the controls around it. The
+// class check covers a control that is gone.
 const CONTROLS = 'button, a[href]';
 let sheetOpener = null;
 
@@ -489,8 +478,8 @@ function renderShelves() {
     const btn = el('button', `gk-shelf__btn${on ? ' gk-shelf__btn--on' : ''}`);
     btn.type = 'button';
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    // The owner's BGG avatar when the bake found one, else a typographic
-    // monogram. A dead avatar URL falls back to the monogram too.
+    // The owner's BGG avatar, or a monogram if there is none or it fails to
+    // load.
     const monogram = (col.label || col.bggUser || '?').trim().charAt(0).toUpperCase();
     const avatar = el('span', 'gk-shelf__avatar');
     if (col.avatar && !state.failed[`av:${col.id}`]) {
@@ -539,20 +528,15 @@ function renderWants() {
   QUESTIONS.forEach((q, qi) => {
     const num = num2(qi + 1);
     const sel = new Set(state.answers[q.id] || []);
-    // Counts are honest against every OTHER filter, since there is no step order.
-    // Wants no longer eliminate, so a count here answers "how many playable
-    // games have this quality", measured against the limits only. It is a
-    // description of the shelf rather than a threat to shrink it.
+    // Counts how many of the games left by the limits match this option. Other
+    // wants don't affect it.
     const context = applyFilters(base, constraintPreds());
 
     const grid = el('div', 'gk-options');
-    // Cap the columns at a divisor of the option count so the last row fills.
-    // Six options used to lay out 5+1 on anything wider than 900px, leaving one
-    // chip alone beside four empty columns; capped at 3 they sit 3+3. Nothing
-    // below 3 is worth having, since forcing 14 options into 2 columns to make
-    // them divide evenly would be a worse layout than the ragged last row.
-    // Where no divisor qualifies the property stays unset and CSS keeps its
-    // uncapped default.
+    // Use a number of columns that divides the options evenly, so the last row
+    // is full: six options go 3+3 instead of 5+1. Two columns would be too few
+    // for long lists, so 3 is the minimum. If nothing divides evenly, CSS uses
+    // its default.
     const cols = [5, 4, 3].find((c) => q.options.length % c === 0);
     if (cols) grid.style.setProperty('--cols', String(cols));
 
@@ -589,9 +573,8 @@ function renderWants() {
 }
 
 /* --- the limits ----------------------------------------------------------- */
-// `zeroSub` turns the sub-line vermilion, matching the want options: a choice
-// that would leave nothing dims AND flags its count. The sort section's sub-line is a
-// text hint rather than a count, so it never sets this.
+// `zeroSub` shows the sub-line in red, for a limit that would leave no games.
+// The sort section's sub-line is a hint, not a count, so it never sets this.
 function chip({ label, sub, on, empty, zeroSub, disabled = false, onClick }) {
   const btn = el('button', `gk-chip${on ? ' gk-chip--on' : ''}${empty ? ' gk-chip--empty' : ''}`);
   btn.type = 'button';
@@ -607,12 +590,12 @@ function renderLimits() {
   const out = frag();
   const c = state.constraints;
   const base = basePool();
-  // Limits still filter, so a chip count is a genuine "this many would remain".
-  // Wants are excluded from the context because they no longer remove anything.
+  // A limit's count is how many games would be left if you chose it. Wants are
+  // not included, because they don't remove games.
   const ctxFor = (skip) => applyFilters(base, constraintPreds(c, skip));
 
-  // A chip row where "Any" clears the value; each chip counts its own value
-  // with every other filter applied.
+  // A row of chips where "Any" clears the value. Each count applies all the
+  // other limits.
   const valueRow = (skip, values, current, key, fmt, sectionId, countFn) => {
     const ctx = ctxFor(skip);
     const grid = el('div', 'gk-chips');
@@ -637,7 +620,7 @@ function renderLimits() {
     return grid;
   };
 
-  // 05 · players
+  // players
   out.appendChild(
     makeSection(
       SECTIONS.players,
@@ -655,9 +638,8 @@ function renderLimits() {
     )
   );
 
-  // 06 · how well it needs to play at that count. Always present, but there is
-  // nothing to judge until a count is picked, so it waits rather than offering
-  // three choices that all do nothing.
+  // player fit. Always shown, but there is nothing to choose until a number of
+  // players is set.
   {
     const ctx = ctxFor('players');
     const grid = el('div', 'gk-chips');
@@ -689,14 +671,13 @@ function renderLimits() {
     out.appendChild(makeSection(SECTIONS.fit, title, !!c.players, fitBody));
   }
 
-  // 07 · weight
+  // weight
   {
     const ctx = ctxFor('weight');
     const grid = el('div', 'gk-chips');
     WEIGHT_BUCKETS.forEach((bk) => {
       const on = c.wKey === bk.key;
-      // Cumulative, because the bucket is a ceiling: "Medium" counts everything
-      // medium and lighter, which is what picking it would actually leave you.
+      // Counts everything up to this level, because the limit is a maximum.
       const count = bk.hi >= 99 ? ctx.length : ctx.filter((g) => !g.weight || g.weight < bk.hi).length;
       grid.appendChild(
         chip({
@@ -718,7 +699,7 @@ function renderLimits() {
     );
   }
 
-  // 08 · time
+  // time
   out.appendChild(
     makeSection(
       SECTIONS.time,
@@ -731,7 +712,7 @@ function renderLimits() {
     )
   );
 
-  // 09 · age
+  // age
   out.appendChild(
     makeSection(
       SECTIONS.age,
@@ -741,7 +722,7 @@ function renderLimits() {
     )
   );
 
-  // 10 · sort. Always answered, so the badge is always filled.
+  // sort. Always has a value, so the badge is always filled.
   {
     const grid = el('div', 'gk-chips');
     [
@@ -768,27 +749,9 @@ function renderLimits() {
 /* --- board ---------------------------------------------------------------- */
 function buildBoard() {
   const main = el('main', 'gk-main');
-  // What this is, and what it will do about it. Both lived only in the <title>
-  // and the meta description, where a tab shows about ten characters and nobody
-  // reads the rest. Deliberately in the scroll area rather than the sticky
-  // header: the header is already two rows on a phone, and an introduction has
-  // done its job after the first screen.
-  //
-  // The second line is the one that makes this an introduction rather than a
-  // slogan. On its own the tagline is a rhetorical question sitting above a real
-  // one, which orients nobody; this tells a first-time visitor what to do with
-  // the numbered sections below, and that none of them are required.
-  //
-  // The h1 is also the page's only one. The board had h2 section titles and no
-  // h1 above them, so this closes that as well.
-  //
-  // It is a card, not loose text. Everything else on this board is a filled,
-  // bordered object, so prose floating on the checkerboard had no mass in that
-  // system and read as an orphan whatever size or colour it was set in. Given
-  // the same treatment as an option chip it becomes a peer of them.
-  //
-  // The knight anchors it and is the only place the mark appears at a size you
-  // can actually see, the header showing it at 27px.
+  // The introduction: what the site is, how to use it, and that no section is
+  // required. It is in the page and not the sticky header, which already takes
+  // two rows on a phone. It also holds the page's only h1.
   const intro = el('div', 'gk-intro');
   intro.appendChild(knightGlyph('gk-intro__mark'));
   const introText = el('div', 'gk-intro__text');
@@ -808,8 +771,7 @@ function buildBoard() {
   const deal = el('button', 'gk-deal');
   deal.type = 'button';
   deal.appendChild(el('span', null, 'Pick a game'));
-  // Was the ♞ character, which after the logo landed meant the page showed two
-  // different knights. Same artwork as the header now, and no font dependency.
+  // The same drawing as the header, so it does not depend on a font.
   deal.appendChild(knightGlyph('gk-deal__knight'));
   deal.disabled = remaining().length === 0;
   deal.onclick = openVerdict;
@@ -837,18 +799,14 @@ function buildVerdict() {
     again.appendChild(el('span', null, 'Pick another'));
     again.appendChild(el('span', 'gk-vbtn__glyph', '↻'));
     again.onclick = () => {
-      // A window over the ranking, not the whole shelf. Dealing uniformly from
-      // everything that survived the limits threw the ranking away: measured
-      // over 600 sessions of six taps, 37.6% of taps produced a game matching
-      // one or none of five stated wants, average fit 1.89 of 5. Through the
-      // window it is 0.0% and 3.73.
+      // Choose from the top of the ranking, not from every game left. In 600
+      // simulated sessions with five wants, choosing from every game gave one
+      // that matched at most one want 37.6% of the time (average 1.89 of 5).
+      // Choosing from the top ten gave 0% (average 3.73).
       //
-      // A window rather than the top fit tier, which sounds better and is not:
-      // with five wants answered the tier is often one or two games, so it
-      // deals the same game repeatedly and reads as broken. The window inherits
-      // whatever the tiers already decided, so it cannot cycle when the tier is
-      // thin or wander when it is fat, and with nothing answered it degrades to
-      // "one of the ten best", which is a perfectly good shuffle.
+      // Choosing only from the best matching games does not work either: with
+      // five wants that is often one or two games, so the same ones keep coming
+      // up.
       const pool = ranked.slice(0, DEAL_WINDOW).filter((g) => !hero || g.id !== hero.id);
       if (pool.length) setState({ pickId: pool[Math.floor(Math.random() * pool.length)].id });
     };
@@ -911,8 +869,8 @@ function buildVerdict() {
     const head = el('div', 'gk-shortlist__head');
     head.appendChild(el('span', 'gk-shortlist__title', 'Other options'));
     const byLabel = state.sortBy === 'plays' ? 'plays this month' : state.sortBy;
-    // Say fit first when wants are in play, since that is what actually drives
-    // the order; the sort metric only settles ties.
+    // Show the match first when there are wants, since that decides the order.
+    // The sort score only breaks ties.
     const order = answeredWants() > 0 ? `best match, then ${byLabel}` : `by ${byLabel}`;
     head.appendChild(el('span', 'gk-shortlist__count', `${rest.length} · ${order}`));
     sec.appendChild(head);
@@ -954,8 +912,8 @@ function renderSheet() {
   const root = $('#gkSheetRoot');
   root.textContent = '';
   const g = state.sheetGame;
-  // Behind an open sheet nothing should take a click, a tab stop, or a screen
-  // reader. The browser does all three.
+  // While the sheet is open, the browser keeps clicks, tab stops and screen
+  // readers out of the page behind it.
   ['.gk-header', '#gkRoot', '#gkBarRoot'].forEach((sel) => { $(sel).inert = Boolean(g); });
   if (!g) return;
 
@@ -1021,19 +979,17 @@ function render() {
     return;
   }
 
-  // Build first, swap second. Emptying the roots up front would collapse the
-  // page to zero height, and the browser resets scrollY when that happens,
-  // which is what used to throw you back to the top on every click. A single
-  // replaceChildren() never leaves the document short.
+  // Build everything first, then swap it in with one replaceChildren().
+  // Emptying the roots first would make the page zero height for a moment, and
+  // the browser would scroll to the top.
   const keepY = window.scrollY;
   const built = state.view === 'board' ? buildBoard() : { main: buildVerdict(), bar: null };
 
-  // The header only follows you on the board; on the verdict it scrolls away.
+  // The header only stays in view on the board.
   $('.gk-header').classList.toggle('gk-header--flat', state.view === 'verdict');
 
-  // Point the source badge at whichever repo baked this data. Falls back to the
-  // href in index.html when the bake predates the site block, so a fork that
-  // has not re-fetched yet still has a working link.
+  // Link the GitHub icon to the repo named in the data. Data fetched before the
+  // site block existed has no repo, so the link in index.html stays.
   const repoUrl = state.data.site && state.data.site.repoUrl;
   if (repoUrl) $('.gk-gh').href = repoUrl;
 
@@ -1042,8 +998,7 @@ function render() {
   if (built.bar) barRoot.replaceChildren(built.bar);
   else barRoot.replaceChildren();
   renderSheet();
-  // The introduction card is rebuilt on every state change, so the observer is
-  // pointed at a node that no longer exists unless it is re-attached here.
+  // The introduction card was just rebuilt, so observe the new one.
   watchIntroMark();
 
   if (state.sheetGame && !shown.sheetGame) {
@@ -1055,21 +1010,17 @@ function render() {
   else $('.gk-deal').focus({ preventScroll: true });
   shown = { view: state.view, sheetGame: state.sheetGame };
 
-  // Belt and braces: if the swap still moved us (a genuinely shorter page), put
-  // it back, unless a guided scroll is mid-flight and owns the position.
+  // If the swap still moved the page, because it got shorter, scroll back. Not
+  // during a guided scroll, which sets the position itself.
   if (state.view === 'board' && !guide.progScroll && window.scrollY !== keepY) {
     window.scrollTo(0, keepY);
   }
 }
 
 /* ------------------------------------------------------- knight hand-off -- */
-// The header knight stays out of the way while the introduction card is showing
-// its own. When that scrolls off, this one takes over.
-//
-// Watching the card's mark rather than the card itself, so the swap happens at
-// the moment the big knight actually leaves rather than when the last line of
-// text does. rootMargin pulls the trigger line down past the sticky header, or
-// the hand-off would fire while the card is still visible underneath it.
+// Shows the header's knight once the introduction card's knight has scrolled
+// off. It watches the knight and not the whole card, so the swap happens as it
+// leaves. rootMargin accounts for the sticky header.
 let markWatcher = null;
 
 function watchIntroMark() {
@@ -1077,7 +1028,7 @@ function watchIntroMark() {
   if (!header) return;
   if (markWatcher) markWatcher.disconnect();
 
-  // The verdict has no introduction card, so there is nothing to defer to.
+  // The results have no introduction card, so always show the header's knight.
   const introMark = $('.gk-intro__mark');
   if (!introMark || typeof IntersectionObserver !== 'function') {
     header.classList.remove('gk-mark--tucked');
@@ -1128,17 +1079,14 @@ async function boot() {
   setInterval(checkIdle, 400);
 }
 
-// Registering the worker is what makes the page installable, and it is what
-// lets the shelf open with no signal. Deliberately after boot rather than
-// before: the app must never wait on it, and a browser without service workers,
-// or a page opened straight off the filesystem, simply carries on without one.
-// See sw.js for why it refuses to serve a stale shelf.
+// The service worker makes the page installable and lets it open offline. It is
+// registered after boot so the app never waits for it. Browsers without service
+// workers skip this. See sw.js for the caching rules.
 function registerWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (!location.protocol.startsWith('http')) return;
   navigator.serviceWorker.register('./sw.js').catch(() => {
-    // An unregistrable worker costs offline support and nothing else, so it is
-    // not worth an error in the console of a page that otherwise works.
+    // Without the worker only offline use is lost, so don't log an error.
   });
 }
 

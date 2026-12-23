@@ -1,10 +1,8 @@
-// Shape checks on the baked data. These assert structure, never counts: a fork
-// with 12 games and no wargames is not broken, so nothing here cares how many
-// of anything there are.
+// Checks the format of games.json. No counts, because they differ in every
+// fork.
 //
-// The point is to catch a fetcher that half worked. A parser change once made
-// every rank 0 and every poll empty while still writing a file that looked
-// perfectly fine, and nothing noticed until the results came out wrong.
+// These are here because a parser change once set every rank to 0 and emptied
+// every poll, and the file still looked fine.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,9 +66,8 @@ test('every shelf has the fields the picker renders', () => {
   }
 });
 
-// Missing enrichment must never be a lie. The app treats 0 and undefined as
-// "BGG does not know", and ranks those below anything it can place, so a wrong
-// TYPE here would be read as real data.
+// The app reads 0 and undefined as "BGG does not know". A value of the wrong
+// type would be treated as real data.
 test('optional enrichment is either absent or the right type', () => {
   for (const g of games) {
     for (const f of ['weight', 'rating', 'rank', 'playTime', 'minTime', 'maxTime', 'minAge', 'playsThisMonth', 'pollVotes']) {
@@ -84,9 +81,8 @@ test('optional enrichment is either absent or the right type', () => {
   }
 });
 
-// The one enrichment assertion that is not shape: if the poll parse breaks
-// again it breaks for EVERY game at once, so "not a single game anywhere has a
-// suggested player count" is a parser failure rather than a thin shelf.
+// If parsing the poll breaks, it breaks for every game. So if no game has a
+// suggested player count, the parser is at fault.
 test('the suggested players poll parsed for at least one game', () => {
   const any = games.some((g) => (g.bestPlayers || []).length || (g.recPlayers || []).length);
   assert.ok(any, 'no game has poll data: the poll parse has probably broken');

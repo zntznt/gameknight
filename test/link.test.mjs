@@ -1,5 +1,5 @@
-// Answers in the URL: what goes out must come back, and a link that was edited
-// or has gone stale must never put the board in a state no click could reach.
+// Answers in the URL have to read back the same, and an edited or outdated link
+// must not set anything the page itself couldn't.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';

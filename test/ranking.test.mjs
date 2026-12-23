@@ -1,6 +1,4 @@
-// The ordering rules. These were unreachable until ranking.js was split out of
-// app.js, so this file is the first time the maths behind a recommendation is
-// stated as examples rather than only as prose in a comment.
+// The filtering and sorting rules.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,8 +27,7 @@ test('no limits set removes nothing', () => {
   assert.equal(constraintPreds(NO_LIMITS).length, 0);
 });
 
-// The rule the whole app rests on. Weight asks what you are WILLING to spend,
-// so picking Medium must not throw away the light games you would still play.
+// The weight limit is a maximum, so Medium keeps lighter games.
 test('complexity is a ceiling, not a band', () => {
   const games = [
     game({ name: 'light', weight: 1.5 }),
@@ -54,10 +51,8 @@ test('length is a ceiling too, and an unknown length passes it', () => {
   assert.deepEqual(keep(games, limits({ maxTime: 60 })), ['short', 'unknown']);
 });
 
-// The one limit where missing data does NOT pass, and the asymmetry is the
-// point: weight and time ask what YOU will spend, so letting an unknown through
-// is generosity. Age asks about someone at the table, where "BGG does not know"
-// is not a yes.
+// The only limit where missing data removes a game. See minimum age in
+// ranking.js.
 test('an unknown minimum age fails the age limit', () => {
   const games = [game({ name: 'kids', minAge: 8 }), game({ name: 'adult', minAge: 14 }), game({ name: 'unknown' })];
   assert.deepEqual(keep(games, limits({ minAge: 10 })), ['kids']);
@@ -68,14 +63,13 @@ test('an unknown age is only excluded once an age is actually chosen', () => {
   assert.deepEqual(keep(games, limits({})), ['unknown'], 'no age chosen must not drop it');
 });
 
-// Guards the asymmetry from being "tidied up" in either direction later.
+// Only age works that way.
 test('the other limits still pass their unknowns', () => {
   const games = [game({ name: 'no weight', weight: 0 }), game({ name: 'no time' })];
   assert.deepEqual(keep(games, limits({ wKey: 'light', maxTime: 30 })), ['no weight', 'no time']);
 });
 
-// This is what lets each chip show its own count: "how many would remain if I
-// picked this" has to ignore whatever is currently picked in that same section.
+// A chip's count has to ignore the current choice in its own section.
 test('skip excludes exactly one limit and leaves the rest', () => {
   const games = [game({ name: 'heavy-short', weight: 3.5, playTime: 30 })];
   const c = limits({ wKey: 'light', maxTime: 60 });
@@ -99,7 +93,7 @@ test('best and recommended use the poll when there are votes', () => {
   assert.equal(fitsPlayers(g, 3, 'rec'), true);
 });
 
-// Missing data must never drop a game, here as everywhere else.
+// Games without votes are not removed.
 test('no poll votes falls back to the box in every mode', () => {
   const g = game({ minPlayers: 2, maxPlayers: 4, pollVotes: 0, bestPlayers: [], recPlayers: [] });
   for (const mode of ['best', 'rec', 'supported']) {
@@ -133,8 +127,7 @@ test('fitTier is flat unless a player count and a poll mode are in play', () => 
 
 const firstQ = QUESTIONS[0];
 const secondQ = QUESTIONS[1];
-// Two options inside ONE question, used to prove ticking more of them cannot
-// buy more than a single point.
+// Two options in one question, to check they are worth one point together.
 const twoInOne = firstQ.options.slice(0, 2).map((o) => o.id);
 
 test('nothing answered scores zero for everyone', () => {
@@ -150,7 +143,7 @@ test('each answered question a game satisfies is worth exactly one point', () =>
   assert.equal(two, 2);
 });
 
-// The reason a 14-option mechanics question cannot drown out a 3-option mood.
+// A question with many options must not count for more than one with few.
 test('ticking several options inside one question is still one point', () => {
   const g = game({ cooperative: true, minPlayers: 1 });
   const single = fitScore(g, { [firstQ.id]: [twoInOne[0]] });
@@ -252,8 +245,7 @@ test('sortGames returns a copy and leaves the input alone', () => {
   assert.deepEqual(games.map((g) => g.name), before, 'input order was mutated');
 });
 
-// The headline promise: wants rank, they never remove. A game matching nothing
-// still appears, just last.
+// Wants never remove a game. One that matches nothing is listed last.
 test('a game matching no wants is ranked last, not dropped', () => {
   const games = [
     game({ name: 'nomatch', rating: 9.9 }),
@@ -265,8 +257,8 @@ test('a game matching no wants is ranked last, not dropped', () => {
 });
 
 test('fit outranks closeness to the limits', () => {
-  // 'far' matches the want but sits two bands light; 'near' is spot on but
-  // matches nothing. Fit wins.
+  // 'far' matches the want but is two levels lighter. 'near' is the right
+  // weight but matches nothing. 'far' comes first.
   const games = [
     game({ name: 'near', weight: 2.7, rating: 9 }),
     game({ name: 'far', weight: 1.5, cooperative: true, rating: 1 }),
@@ -311,10 +303,8 @@ test('a game with no plays logged sorts below one with plays', () => {
   assert.deepEqual(sortNames(games, {}, NO_LIMITS, 'plays'), ['hot', 'quiet']);
 });
 
-// The order must be a function of the rules in ranking.js and nothing else.
-// Before this was explicit, rating rounded to 1dp left most games tied, and a
-// stable sort quietly fell through to the order the fetcher happened to write
-// games.json in. That worked, invisibly, until someone changed the fetcher.
+// The order must only depend on the rules in ranking.js. It used to depend on
+// the order of games.json when games tied.
 test('the order does not depend on the order games arrive in', () => {
   const games = [
     game({ id: 1, name: 'a', rating: 8, rank: 100 }),

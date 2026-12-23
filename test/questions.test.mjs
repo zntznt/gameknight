@@ -1,20 +1,16 @@
-// Structural checks on the wants. Nothing here looks at a shelf, so it holds
-// for any fork whatever games they own. Counts against a real collection are a
-// separate job: see `npm run audit`, which reports rather than fails, because
-// "no party games" is a fact about someone's shelf and not a bug in the code.
+// Checks how the wants are built. They don't depend on a collection, so they
+// pass in any fork. For counts against your own games, use `npm run audit`.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { QUESTIONS, WEIGHT_BUCKETS } from '../js/questions.js';
 
-// A stand-in game with every field the predicates read. Predicates must cope
-// with a game that has nothing interesting on it.
+// A game with every field the predicates read, all empty.
 const BARE = {
   id: 1, name: 'Bare', minPlayers: 2, maxPlayers: 4, weight: 0,
   cooperative: false, categories: [], mechanics: [],
 };
-// And with one that is missing those fields entirely, which BGG data really can
-// be: a game with no categories, no mechanics and no player counts.
+// A game without those fields. BGG data can look like this.
 const EMPTY = { id: 2, name: 'Empty' };
 
 test('question ids are unique', () => {
@@ -49,8 +45,7 @@ test('every option has a label and a match function', () => {
   }
 });
 
-// fitScore counts matches, so a predicate returning undefined or an object
-// would still be truthy or falsy by accident and score the wrong way.
+// fitScore counts matches, so undefined or an object could give a wrong score.
 test('predicates return a strict boolean, even on sparse data', () => {
   for (const q of QUESTIONS) {
     for (const o of q.options) {
@@ -73,11 +68,10 @@ test('predicates do not throw on a game with no arrays at all', () => {
 });
 
 // --- complexity buckets -----------------------------------------------------
-// app.js leans on this ordering twice: bandOf finds a game's band by index, and
-// weightFit measures the distance between two indices. Both go quietly wrong if
-// the list stops ascending or the bands start overlapping.
+// ranking.js finds a game's level by index and measures distance between
+// indexes. Both go wrong if the list is out of order or the levels overlap.
 
-test('WEIGHT_BUCKETS opens with the "any" escape hatch', () => {
+test('the first weight bucket is "any"', () => {
   assert.equal(WEIGHT_BUCKETS[0].key, 'any');
   assert.equal(WEIGHT_BUCKETS[0].hi, 99, '"any" must let every weight through');
 });
@@ -109,8 +103,7 @@ test('bucket keys are unique', () => {
 });
 
 // --- mood predicates --------------------------------------------------------
-// Fixtures, not shelf counts, so these hold for any collection. They pin the
-// rule that "fights the game" and "fights each other" are different things.
+// Fighting the game and fighting each other are different things.
 
 const tone = QUESTIONS.find((q) => q.id === 'tone');
 const mood = (id) => tone.options.find((o) => o.id === id);
@@ -125,8 +118,7 @@ test('a competitive game measuring firing lines is confrontational', () => {
   }
 });
 
-// The guard earns its keep here: Gloomhaven carries Line of Sight, and calling
-// a co-op campaign confrontational would be badly wrong.
+// Gloomhaven has Line of Sight but is a co-op, so it must not match.
 test('a cooperative game with the same tags is not confrontational', () => {
   const g = withTags({ cooperative: true, categories: ['Fantasy'], mechanics: ['Line of Sight', 'Critical Hits and Failures'] });
   assert.equal(mood('cutthroat').match(g), false, 'you fight the game, not each other');
@@ -142,8 +134,7 @@ test('a peaceful euro is not dragged in by spatial mechanics', () => {
   assert.equal(mood('cutthroat').match(g), false);
 });
 
-// Every mood is optional, and a game answering none of them is a real outcome
-// rather than a bug. See the note above the tone question in questions.js.
+// A game can match no mood. See the note above that question in questions.js.
 test('a game may legitimately match no mood at all', () => {
   const g = withTags({ categories: ['Adventure'], mechanics: ['Dice Rolling', 'Push Your Luck'] });
   assert.equal(tone.options.some((o) => o.match(g)), false);

@@ -1,7 +1,7 @@
 {
-  "$comment": "List the BGG usernames whose collections should be baked into data/games.json. The GitHub Action reads this file. 'id' is a short internal key, 'label' is what shows in the UI. Add more entries to pull a whole friend group.",
+  "$comment": "The BGG users whose collections go into data/games.json. The fetch workflow reads this file. 'id' is used internally and must be unique, 'label' is the name shown in the app, 'bggUser' is the BGG username.",
   "site": {
-    "$comment": "CHANGE THESE WHEN YOU FORK. 'repoUrl' is where the header's GitHub badge points. 'appUrl' is where your copy is published, and it goes into the User-Agent the fetcher sends, which is how BGG matches API traffic to your registered application. Leaving mine here would report your requests as my app.",
+    "$comment": "Change these in your fork. 'repoUrl' is where the GitHub icon in the header links to. 'appUrl' is the address of your site. It goes into the User-Agent sent to BGG, which is how BGG knows which application is making the requests.",
     "repoUrl": "https://github.com/zntznt/gameknight",
     "appUrl": "https://zntznt.com/gameknight"
   },
@@ -11,7 +11,7 @@
     { "id": "diego", "label": "Diego", "bggUser": "Niv_Mizzet" }
   ],
   "options": {
-    "$comment": "Which BGG statuses to pull per user. Leave own=true for a 'what can we play tonight' shelf. These combine with OR and the app can't tell them apart, so only enable wishlist/preordered if you truly want those games mixed in.",
+    "$comment": "Which BGG statuses to include. If you turn on wishlist or preordered, those games are mixed in with the owned ones and the app can't tell them apart.",
     "own": true,
     "wishlist": false,
     "preordered": false

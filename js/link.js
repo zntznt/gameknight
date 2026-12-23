@@ -1,7 +1,7 @@
 // link.js. The board's answers, written to and read from the URL's hash, so they
 // survive a reload and can be sent to somebody.
 //
-// The hash rather than a query string: browsers never send it to the server, and
+// The hash, not a query string: browsers never send it to the server, and
 // the service worker's cache does not end up with a copy of the page per answer.
 //
 // Only what differs from a fresh board is written, so an untouched board keeps a

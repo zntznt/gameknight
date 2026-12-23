@@ -1,32 +1,26 @@
-// sw.js. Gameknight's service worker.
+// sw.js. The service worker. It makes the page installable and lets it open
+// offline.
 //
-// It exists for two reasons: a page is only installable if a service worker
-// with a fetch handler controls it, and once one exists the shelf may as well
-// work on a train with no signal.
+// The site is published on every push to main and games.json changes every
+// week, so visitors must not be stuck with old files:
 //
-// THE RULE THAT MATTERS: this site is republished on every push to main, and
-// data/games.json is rewritten by the weekly Action. A plain cache-first worker
-// would pin visitors to whatever they saw first and quietly serve last month's
-// shelf forever. So:
+//   navigations and games.json  network first, cache only if that fails
+//   everything else same-origin from the cache, then updated in the background,
+//                               so an old file is used at most once
+//   cross-origin                left to the browser
 //
-//   navigations and games.json  network first, cache only as a fallback
-//   everything else same-origin stale-while-revalidate, so a stale asset is
-//                               used once and replaced in the background
-//   cross-origin                not intercepted at all
+// Fonts and BGG's images are cross-origin. Caching those responses uses a lot
+// of the storage quota, and the worker can't check whether they loaded
+// correctly.
 //
-// Fonts and BGG's images are cross-origin and left to the browser. Caching an
-// opaque response costs the full padded size against the origin's quota and
-// cannot be read back to check it, which is a poor trade for artwork.
-//
-// Bumping VERSION drops every previous cache on activate. It is not needed for
-// ordinary updates, since nothing here can serve stale content for more than
-// one load, but it is the lever if a bad asset ever gets stuck.
+// Changing VERSION deletes the old caches. Normal updates don't need it, but it
+// helps if a bad file gets stuck.
 
 const VERSION = 'v1';
 const CACHE = `gameknight-${VERSION}`;
 
-// Enough to open cold with no network. Relative to the worker's scope, so it
-// works from a repo subpath as readily as from a domain root.
+// What the page needs to open offline. The paths are relative, so they also
+// work from a repo subpath.
 const SHELL = [
   './',
   './index.html',
@@ -42,9 +36,8 @@ const SHELL = [
   './icons/icon-512.png',
 ];
 
-// Added one at a time rather than with addAll, which rejects the whole install
-// if any single entry 404s. A fork that has renamed something should get a
-// worker that is merely incomplete, not one that refuses to install.
+// Added one at a time, because addAll fails the whole install if one file is
+// missing, for example after a fork renames something.
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -74,7 +67,7 @@ async function networkFirst(request) {
   } catch {
     const hit = await cache.match(request);
     if (hit) return hit;
-    // An offline navigation to a URL never visited still deserves the app.
+    // Offline, on a URL that is not cached: open the app anyway.
     const shell = await cache.match('./index.html');
     return shell || Response.error();
   }
