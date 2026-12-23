@@ -325,6 +325,7 @@ BGG XML API  ->  (GitHub Action, weekly)  ->  data/games.json  ->  static page
 | `manifest.webmanifest` | App name, colours and icons for an installed copy. |
 | `icons/` | Install icons. Replace these to brand your fork. |
 | `scripts/fetch-bgg.mjs` | Server side BGG fetcher. Handles the async 202 queue, the Bearer token, and enrichment. |
+| `scripts/parse-bgg.mjs` | Turns BGG's XML into the game objects in `games.json`. Pure functions, no network. |
 | `.github/workflows/fetch-collections.yml` | Runs the fetcher weekly and on demand, commits the result. |
 | `.github/workflows/lint.yml` | Tests and lints on push and pull request. |
 | `test/` | `node --test` suite. Structure and behaviour, never shelf counts. |
