@@ -2,9 +2,9 @@
 
 export async function loadData() {
   const res = await fetch('./data/games.json', { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Could not load games.json (${res.status})`);
+  if (!res.ok) throw new Error(`games.json returned ${res.status}.`);
   const data = await res.json();
-  if (!Array.isArray(data.games)) throw new Error('games.json is malformed');
+  if (!Array.isArray(data.games)) throw new Error('games.json is not in the right format.');
   return data;
 }
 

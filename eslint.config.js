@@ -36,6 +36,7 @@ const workerGlobals = {
   fetch: 'readonly',
   Response: 'readonly',
   URL: 'readonly',
+  setTimeout: 'readonly',
   console: 'readonly',
 };
 

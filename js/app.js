@@ -1032,7 +1032,12 @@ async function boot() {
     const { view = 'board', sheet = null, pick = null } = history.state || {};
     Object.assign(state, { view, sheetGame: gameById(sheet), pickId: pick });
   } catch (e) {
-    $('#gkRoot').replaceChildren(el('div', 'gk-loading', `Could not load the games. ${e.message}`));
+    const failed = el('div', 'gk-loading', `Could not load the games. ${e.message}`);
+    const retry = el('button', 'gk-clear', 'Try again');
+    retry.type = 'button';
+    retry.onclick = () => location.reload();
+    failed.appendChild(retry);
+    $('#gkRoot').replaceChildren(failed);
     return;
   }
   render();

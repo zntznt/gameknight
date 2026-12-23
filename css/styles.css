@@ -738,4 +738,5 @@ main h1:focus { outline: none; }
 .gk-sheet__cta:hover { background: var(--accent); color: #fff; }
 
 /* ============================================================== misc ====== */
+.gk-loading .gk-clear { display: block; margin: 16px auto 0; }
 .gk-loading { padding: 40px 16px; text-align: center; color: var(--muted); font-family: var(--mono); font-size: 12px; }

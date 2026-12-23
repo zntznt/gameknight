@@ -169,7 +169,7 @@ It also opens offline, with the data from your last visit. The caching rules are
 in [`sw.js`](sw.js):
 
 * Pages and `games.json` are loaded from the network. The cache is only used
-  when that fails.
+  when that fails or takes more than three seconds.
 * Other files from the site are loaded from the cache and updated in the
   background, so a change can take one extra reload to appear.
 * Box art comes from BGG's servers and is not cached by the app. Offline, games
