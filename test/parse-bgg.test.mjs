@@ -71,6 +71,13 @@ test('a game BGG knows almost nothing about gets safe defaults', () => {
   assert.equal(game.cooperative, false);
 });
 
+test('numeric entities are decoded, in names and in tags', () => {
+  const game = parse(`<name type="primary" value="Hadrian&#039;s Wall"/>
+    <link type="boardgamemechanic" id="1" value="Prisoner&#039;s Dilemma"/>`);
+  assert.equal(game.name, "Hadrian's Wall");
+  assert.deepEqual(game.mechanics, ["Prisoner's Dilemma"]);
+});
+
 test('rank is the overall one, not a family rank listed before it', () => {
   assert.equal(ranks('<rank name="strategygames" value="5"/><rank name="boardgame" value="99"/>'), 99);
 });

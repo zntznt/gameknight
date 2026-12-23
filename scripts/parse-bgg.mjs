@@ -8,6 +8,8 @@ import { XMLParser } from 'fast-xml-parser';
 export const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '',
+  // BGG writes apostrophes as &#039;, which the parser leaves alone by default.
+  htmlEntities: true,
   // NB: isArray is consulted for ATTRIBUTES as well as elements. Without the
   // !isAttribute guard, the name="..." attribute on <rank> and <poll> gets
   // wrapped in an array, so `r.name === 'boardgame'` and
