@@ -243,9 +243,14 @@ function tagRow(g, isHero) {
 }
 
 /* --------------------------------------------------- guided scroll ------- */
-// Scrolls on after the first pick in a section. Stops when the reader scrolls,
-// and starts again after a pause, lining up the nearest section.
-const guide = { armed: true, progScroll: false, scrollRef: 0, lastActivity: Date.now(), timer: null };
+// Scrolls to the next section after the first pick in one. The page never moves
+// for any other reason, and touching it or scrolling cancels the move.
+const guide = { progScroll: false, timer: null };
+
+function cancelGuide() {
+  clearTimeout(guide.timer);
+  guide.progScroll = false;
+}
 
 const headerH = () => {
   const h = $('.gk-header');
@@ -271,45 +276,15 @@ function scrollToSection(i, correct = true) {
       return;
     }
     guide.progScroll = false;
-    guide.scrollRef = window.scrollY;
-    guide.lastActivity = Date.now();
   }, 900);
 }
 
 function advanceFrom(sectionId) {
-  if (!guide.armed) return;
-  setTimeout(() => {
-    if (!guide.armed) return;
+  cancelGuide();
+  guide.timer = setTimeout(() => {
     const i = sectionEls().findIndex((n) => n.dataset.gkSection === String(sectionId));
     if (i >= 0) scrollToSection(i + 1);
   }, 220);
-}
-
-function nearestSection() {
-  const anchor = headerH() + 12;
-  let index = 0;
-  let bestD = Infinity;
-  let delta = 0;
-  sectionEls().forEach((node, i) => {
-    const top = node.getBoundingClientRect().top;
-    const d = Math.abs(top - anchor);
-    if (d < bestD) {
-      bestD = d;
-      index = i;
-      delta = top - anchor;
-    }
-  });
-  return { index, delta };
-}
-
-function checkIdle() {
-  if (state.view !== 'board' || state.sheetGame || guide.progScroll) return;
-  if (Date.now() - guide.lastActivity < 2600) return;
-  const { index, delta } = nearestSection();
-  guide.armed = true; // re-arm unconditionally
-  guide.lastActivity = Date.now();
-  if (Math.abs(delta) > 26) scrollToSection(index);
-  else guide.scrollRef = window.scrollY;
 }
 
 /* --------------------------------------------------------------- render -- */
@@ -1063,20 +1038,9 @@ async function boot() {
   history.scrollRestoration = 'manual';
   window.addEventListener('popstate', onPopState);
 
-  guide.scrollRef = window.scrollY;
-  window.addEventListener(
-    'scroll',
-    () => {
-      guide.lastActivity = Date.now();
-      if (guide.progScroll) return;
-      if (Math.abs(window.scrollY - guide.scrollRef) > 120) guide.armed = false;
-    },
-    { passive: true }
-  );
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) =>
-    window.addEventListener(ev, () => { guide.lastActivity = Date.now(); }, { passive: true })
+    window.addEventListener(ev, cancelGuide, { passive: true })
   );
-  setInterval(checkIdle, 400);
 }
 
 // The service worker makes the page installable and lets it open offline. It is
