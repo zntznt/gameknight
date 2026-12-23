@@ -258,7 +258,12 @@ BGG_TOKEN=your_token_here npm run fetch
 ```bash
 npm test           # node --test, no dependencies beyond node itself
 npm run audit      # how each want option performs against YOUR shelf
+npm run smoke      # drives the real page in your own Chrome, local only
 ```
+
+`npm run smoke` needs Chrome and a one-off `npm install --no-save
+playwright-core`. It is not a dependency and CI does not run it, so run it
+yourself after touching `js/app.js` or `sw.js`.
 
 `npm test` checks what is true for every fork whatever games they own: that the
 questions are shaped the way the app reads them, that every predicate hands back
@@ -330,6 +335,7 @@ BGG XML API  ->  (GitHub Action, weekly)  ->  data/games.json  ->  static page
 | `.github/workflows/lint.yml` | Tests and lints on push and pull request. |
 | `test/` | `node --test` suite. Structure and behaviour, never shelf counts. |
 | `scripts/audit-questions.mjs` | `npm run audit`: how each want option performs against your shelf. |
+| `scripts/smoke.mjs` | `npm run smoke`: boots the page in Chrome, online and offline. Local only. |
 | `data/collections.config.json` | Which BGG users to pull. |
 | `data/games.json` | The baked data the page reads. Generated, but committed. |
 

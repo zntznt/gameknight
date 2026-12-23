@@ -6,6 +6,7 @@
   "description": "Filter your board game collections down to the perfect game for the table.",
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
+    "smoke": "node scripts/smoke.mjs",
     "audit": "node scripts/audit-questions.mjs",
     "fetch": "node scripts/fetch-bgg.mjs",
     "serve": "python3 -m http.server 8080",

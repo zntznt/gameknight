@@ -1,0 +1,94 @@
+// smoke.mjs
+// Drives the real page in your installed Chrome: boot, toggle a shelf, answer a
+// want, clear, get a verdict, then open it offline. Local only, on purpose: CI
+// does not run it and playwright-core is not a dependency.
+//
+//   npm install --no-save playwright-core
+//   npm run smoke
+
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname } from 'node:path';
+
+const { chromium } = await import('playwright-core').catch(() => {
+  console.error('Needs playwright-core: npm install --no-save playwright-core');
+  process.exit(1);
+});
+
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
+
+// Its own server, so it can be shut down for the offline check. no-store keeps
+// the HTTP cache from covering for a file the service worker failed to precache.
+const server = createServer(async (req, res) => {
+  const { pathname } = new URL(req.url, 'http://localhost');
+  const path = pathname === '/' ? '/index.html' : pathname;
+  try {
+    const body = await readFile(new URL(`..${path}`, import.meta.url));
+    res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'text/plain', 'cache-control': 'no-store' });
+    res.end(body);
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
+
+const browser = await chromium.launch({ channel: 'chrome' });
+try {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+
+  const poolSize = async () => (await page.locator('.gk-live__total').innerText()).trim();
+  const wantsOn = () => page.locator('.gk-option--on').count();
+
+  await page.goto(`http://localhost:${server.address().port}/`);
+  await page.locator('.gk-option').first().waitFor();
+  console.log('✓ boots');
+
+  const full = await poolSize();
+  const shelf = page.locator('button:has(.gk-shelf__label)').first();
+  await shelf.click();
+  assert.notEqual(await poolSize(), full, 'turning a shelf off should change the pool');
+  await shelf.click();
+  assert.equal(await poolSize(), full, 'turning it back on should restore the pool');
+  console.log('✓ shelves toggle');
+
+  await page.locator('.gk-option').first().click();
+  assert.equal(await wantsOn(), 1, 'a want should switch on');
+  await page.locator('.gk-clear').click();
+  assert.equal(await wantsOn(), 0, 'clear should switch it off');
+  console.log('✓ wants toggle and clear');
+
+  await page.locator('.gk-option').first().click();
+  await page.locator('.gk-deal').click();
+  const pick = await page.locator('.gk-hero__title').innerText();
+  assert.ok(pick.trim(), 'the verdict should name a game');
+  await page.getByRole('button', { name: 'Deal another' }).click();
+  assert.notEqual(await page.locator('.gk-hero__title').innerText(), pick, 'dealing again should change the game');
+  console.log('✓ names a game, and deals another');
+
+  // `ready` resolves once the worker is active, which is after it has precached.
+  await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
+  server.closeAllConnections();
+  await new Promise((done) => { server.close(done); });
+  await page.reload();
+  await page.locator('.gk-option').first().waitFor();
+  console.log('✓ opens offline after one visit');
+
+  assert.deepEqual(errors, [], 'the page threw');
+} finally {
+  await browser.close();
+  server.closeAllConnections();
+  server.close();
+}
