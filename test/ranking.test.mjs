@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  constraintPreds, fitScore, answeredWants, weightFit, timeFit, limitFit,
+  constraintPreds, fitScore, bestFit, fitReasons, answeredWants, weightFit, timeFit, limitFit,
   fitsPlayers, isBestAt, isRecAt, fitTier, anyFilters, sortGames, timeOf,
   UNRATED_WEIGHT_PENALTY, UNKNOWN_TIME_PENALTY, TIME_CAPS,
 } from '../js/ranking.js';
@@ -156,6 +156,25 @@ test('ticking several options inside one question is still one point', () => {
   const single = fitScore(g, { [firstQ.id]: [twoInOne[0]] });
   const both = fitScore(g, { [firstQ.id]: twoInOne });
   assert.ok(single <= 1 && both <= 1, `scored ${single} and ${both} for one question`);
+});
+
+test('fitReasons names what a game has and what it misses', () => {
+  const g = game({ cooperative: true, categories: ['Fantasy'] });
+  const answers = { sides: ['coop'], theme: ['fantasy', 'scifi'], tone: ['party', 'cutthroat'] };
+  assert.deepEqual(fitReasons(g, answers), {
+    has: ['All cooperative', 'Fantasy & adventure'], // sci-fi was only an alternative, so not a miss
+    misses: ['Loud & social or Confrontational'],
+  });
+  assert.deepEqual(fitReasons(g, {}), { has: [], misses: [] });
+});
+
+test('bestFit reports the top score and how many games reach it', () => {
+  const both = game({ cooperative: true, categories: ['Fantasy'] });
+  const one = game({ cooperative: true });
+  const answers = { sides: ['coop'], theme: ['fantasy'] };
+  assert.deepEqual(bestFit([one, both, one], answers), { score: 2, count: 1 });
+  assert.deepEqual(bestFit([one, one], answers), { score: 1, count: 2 });
+  assert.deepEqual(bestFit([], answers), { score: 0, count: 0 });
 });
 
 test('answeredWants counts questions in play, not options ticked', () => {
