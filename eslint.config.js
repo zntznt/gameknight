@@ -25,8 +25,6 @@ const browserGlobals = {
   IntersectionObserver: 'readonly',
   setTimeout: 'readonly',
   clearTimeout: 'readonly',
-  setInterval: 'readonly',
-  clearInterval: 'readonly',
 };
 
 // sw.js runs in the ServiceWorkerGlobalScope, not the page: no document, no

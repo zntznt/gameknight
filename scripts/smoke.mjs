@@ -57,6 +57,32 @@ try {
   await page.locator('.gk-option').first().waitFor();
   console.log('✓ boots');
 
+  // On a phone the page must stay where it is while someone reads it, and only
+  // move on after the first pick in a section.
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await phone.goto(page.url());
+  await phone.locator('.gk-option').first().waitFor();
+  const scrollY = () => phone.evaluate('window.scrollY');
+  await phone.waitForTimeout(4500);
+  assert.equal(await scrollY(), 0, 'the page scrolled before anyone touched it');
+  await phone.mouse.move(200, 500);
+  await phone.mouse.wheel(0, 300);
+  await phone.waitForTimeout(500);
+  const reading = await scrollY();
+  await phone.waitForTimeout(4500);
+  assert.equal(await scrollY(), reading, 'the page scrolled while someone was reading');
+  await phone.locator('.gk-option').first().click();
+  await phone.waitForTimeout(1500);
+  const next = await scrollY();
+  assert.ok(next > reading, 'the first pick did not move on to the next section');
+  await phone.locator('.gk-option--on').first().click();
+  await phone.locator('.gk-option').first().click();
+  await phone.mouse.wheel(0, -400);
+  await phone.waitForTimeout(1500);
+  assert.ok(await scrollY() < next, 'scrolling away did not cancel the move');
+  await phone.close();
+  console.log('✓ only scrolls after a pick');
+
   const full = await poolSize();
   const shelf = page.locator('button:has(.gk-shelf__label)').first();
   await shelf.click();
