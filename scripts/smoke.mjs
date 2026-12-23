@@ -94,6 +94,13 @@ try {
   assert.match(await focused(), /gk-tile/, 'closing the sheet should give focus back');
   console.log('✓ keyboard focus survives a click and the sheet');
 
+  const chosen = () => page.locator('.gk-option--on').allInnerTexts();
+  const before = await chosen();
+  await page.reload();
+  await page.locator('.gk-option').first().waitFor();
+  assert.deepEqual(await chosen(), before, 'a reload should keep the answers');
+  console.log('✓ answers survive a reload');
+
   // `ready` resolves once the worker is active, which is after it has precached.
   await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
   server.closeAllConnections();

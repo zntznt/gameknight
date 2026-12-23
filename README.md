@@ -44,6 +44,9 @@ design:
 The full ordering is: how many wants a game matches, then how close it sits to
 the complexity and length you asked for, then your chosen score.
 
+Your answers are kept in the page's address, so a reload does not lose them, and
+sending somebody the link shows them the same setup.
+
 Every count you see is live. The header shows how many games survive your
 limits; each want option shows how many of those games have that quality; each
 limit chip shows how many would remain if you picked it. A choice that would
@@ -325,6 +328,7 @@ BGG XML API  ->  (GitHub Action, weekly)  ->  data/games.json  ->  static page
 | `js/questions.js` | **The wants.** Every question and the `match(game)` predicate behind each answer, plus the complexity buckets. |
 | `js/data.js` | Loads `games.json`, builds the pool from the selected shelves, applies predicates. |
 | `js/ranking.js` | **The ordering rules.** Limits, fit scoring, the weight and time ceilings, the sort. Pure functions, no state. |
+| `js/link.js` | Writes the answers to the URL and reads them back, for reloads and shared links. |
 | `css/styles.css` | All styling. Fluid, no media queries. |
 | `sw.js` | Service worker: makes the page installable and lets it open offline. |
 | `manifest.webmanifest` | App name, colours and icons for an installed copy. |

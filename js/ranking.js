@@ -25,6 +25,15 @@ import { questionPredicate } from './data.js';
 // timeFit so the two cannot drift apart.
 export const TIME_CAPS = [15, 30, 45, 60, 90, 120, 180];
 
+/* ------------------------------------------------------------- choices -- */
+// What the other limits offer, and a board with none of them set. Shared by the
+// chips and by link.js, so a link can only ask for what a chip could.
+export const PLAYER_COUNTS = [1, 2, 3, 4, 5, 6, 7, 8];
+export const PLAYER_FITS = ['best', 'rec', 'supported'];
+export const AGE_LIMITS = [6, 8, 10, 12, 14];
+export const SORTS = ['rating', 'rank', 'plays']; // the first is the default
+export const NO_LIMITS = { players: null, playerFit: 'rec', wKey: 'any', maxTime: null, minAge: null };
+
 // A game's length, preferring the headline playing time.
 export const timeOf = (g) => g.playTime || g.maxTime || g.minTime || 0;
 

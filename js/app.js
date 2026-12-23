@@ -11,6 +11,7 @@
 import { loadData, poolFor, applyFilters } from './data.js';
 import { QUESTIONS, WEIGHT_BUCKETS } from './questions.js';
 import * as rank from './ranking.js';
+import { toHash, fromHash } from './link.js';
 
 /* ------------------------------------------------------------------ dom -- */
 const $ = (sel) => document.querySelector(sel);
@@ -45,7 +46,7 @@ const state = {
   view: 'board', // 'board' | 'verdict'
   selected: [], // shelf ids
   answers: {}, // questionId -> [optionId]
-  constraints: { players: null, playerFit: 'rec', wKey: 'any', maxTime: null, minAge: null },
+  constraints: { ...rank.NO_LIMITS },
   sortBy: 'rating', // 'rating' | 'rank' | 'plays'
   pickId: null, // manual "Deal another" choice
   sheetGame: null,
@@ -330,6 +331,7 @@ function checkIdle() {
 function setState(patch) {
   Object.assign(state, patch);
   render();
+  syncUrl();
 }
 function setConstraint(patch) {
   setState({ constraints: { ...state.constraints, ...patch }, pickId: null });
@@ -338,18 +340,36 @@ function setConstraint(patch) {
 /* ------------------------------------------------------ history & focus -- */
 // The verdict and the quick look sheet each get a history entry, so the
 // browser's Back (a swipe, on a phone) undoes them instead of leaving the site.
+// The answers live in the URL (see link.js). The view, the open sheet and a dealt
+// game live in the entry's state, so a reload keeps them but a shared link opens
+// the board.
+const shelfIds = () => (state.data.collections || []).map((c) => c.id);
+const historyEntry = () => ({
+  view: state.view,
+  sheet: state.sheetGame ? state.sheetGame.id : null,
+  pick: state.pickId,
+});
+
+function syncUrl() {
+  const hash = toHash(state, shelfIds());
+  const url = location.pathname + location.search + (hash && `#${hash}`);
+  history.replaceState(historyEntry(), '', url);
+}
+
+const gameById = (id) => state.data.games.find((g) => g.id === id) || null;
+
 let boardY = 0; // where the board was scrolled to when the verdict opened
 let goingBack = false; // history.back() is async; a double press must not go two back
 
 function openVerdict() {
   boardY = window.scrollY;
-  history.pushState({ view: 'verdict' }, '');
+  history.pushState(null, ''); // setState fills the new entry in
   setState({ view: 'verdict', showAll: false });
   window.scrollTo({ top: 0 });
 }
 
 function openSheet(g) {
-  history.pushState({ view: state.view, sheet: g.id }, '');
+  history.pushState(null, '');
   setState({ sheetGame: g });
 }
 
@@ -361,9 +381,12 @@ function goBack() {
 
 function onPopState(e) {
   goingBack = false;
-  const { view = 'board', sheet = null } = e.state || {};
+  // Every entry this app makes has state. One without is a link opened in this
+  // tab, or a hash edited by hand, so take the answers from it.
+  const { view, sheet } = e.state || { view: 'board', sheet: null };
   const moved = view !== state.view;
-  setState({ view, sheetGame: state.data.games.find((g) => g.id === sheet) || null });
+  const answers = e.state ? {} : { ...fromHash(location.hash, shelfIds()), pickId: null };
+  setState({ ...answers, view, sheetGame: gameById(sheet) });
   if (moved) window.scrollTo({ top: view === 'board' ? boardY : 0 });
 }
 
@@ -622,7 +645,7 @@ function renderLimits() {
       !!c.players,
       valueRow(
         'players',
-        [1, 2, 3, 4, 5, 6, 7, 8],
+        rank.PLAYER_COUNTS,
         c.players,
         'players',
         (v) => (v === 8 ? '8+' : v),
@@ -714,7 +737,7 @@ function renderLimits() {
       SECTIONS.age,
       'Anyone young among us?',
       !!c.minAge,
-      valueRow('age', [6, 8, 10, 12, 14], c.minAge, 'minAge', (v) => `${v}+`, SECTIONS.age, rank.fitsAge)
+      valueRow('age', rank.AGE_LIMITS, c.minAge, 'minAge', (v) => `${v}+`, SECTIONS.age, rank.fitsAge)
     )
   );
 
@@ -980,7 +1003,7 @@ function resetAll() {
   setState({
     answers: {},
     pickId: null,
-    constraints: { players: null, playerFit: 'rec', wKey: 'any', maxTime: null, minAge: null },
+    constraints: { ...rank.NO_LIMITS },
   });
 }
 
@@ -1073,7 +1096,9 @@ async function boot() {
   render();
   try {
     state.data = await loadData();
-    state.selected = (state.data.collections || []).map((c) => c.id); // all shelves on
+    Object.assign(state, fromHash(location.hash, shelfIds())); // all shelves on, unless the link says
+    const { view = 'board', sheet = null, pick = null } = history.state || {};
+    Object.assign(state, { view, sheetGame: gameById(sheet), pickId: pick });
   } catch (e) {
     $('#gkRoot').replaceChildren(el('div', 'gk-loading', `Could not load the shelf. ${e.message}`));
     return;
@@ -1083,8 +1108,7 @@ async function boot() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && state.sheetGame) goBack();
   });
-  // Answers do not survive a reload, so a reload always starts on the board.
-  history.replaceState(null, '');
+  syncUrl();
   history.scrollRestoration = 'manual';
   window.addEventListener('popstate', onPopState);
 
