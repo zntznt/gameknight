@@ -1040,6 +1040,10 @@ async function boot() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && state.sheetGame) goBack();
   });
+  $('.gk-skip').onclick = () => {
+    window.scrollTo(0, 0);
+    focusHeading();
+  };
   syncUrl();
   history.scrollRestoration = 'manual';
   window.addEventListener('popstate', onPopState);

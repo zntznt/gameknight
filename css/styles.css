@@ -54,6 +54,13 @@ a:hover { color: var(--accent); }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
+/* For keyboard users. Off screen until it has focus. */
+.gk-skip {
+  position: absolute; top: 8px; left: -9999px; z-index: 1;
+  padding: 10px 14px; border: 0; border-radius: 8px;
+  background: var(--ink); color: var(--paper); font: 600 14px var(--sans);
+}
+.gk-skip:focus { left: 16px; }
 /* The count and the shelf strip are not shown with the results, so the header
    scrolls away with the page there. */
 .gk-header--flat { position: static; }
