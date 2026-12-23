@@ -1,111 +1,94 @@
 # Gameknight ♞
 
-**What should we play tonight?**
+Gameknight picks a board game for tonight from your BoardGameGeek collection, or
+from several people's collections combined.
 
-Point Gameknight at your board game collection, or your whole friend group's
-shelves, and it turns "I dunno, what do you fancy?" into one recommendation.
-You answer a few **wants** (who is playing together, what mood you are in, what
-world, what mechanics, whether everyone plays by the same rules), then set the
-**limits** that actually matter (how many players, how much brain, how much
-time). It ranks your shelf and names a game.
+You answer some questions about what you want to play (cooperative or
+competitive, mood, theme, mechanics) and set some limits (number of players,
+complexity, time, youngest player). It sorts your games by how well they match
+and suggests one.
 
 Live: [zntznt.com/gameknight](https://zntznt.com/gameknight)
 
-It is a static site on **GitHub Pages**. No server, no tracking, no build step,
-and no API calls from your browser.
+It is a static site hosted on GitHub Pages. There is no server, no build step
+and no tracking, and your browser never calls the BGG API.
 
 ---
 
-## How the picking works
+## How it picks a game
 
-This is the part worth understanding before you fork it, because it is the whole
-design:
+The questions come in two kinds. In the code they are called **wants** and
+**limits**.
 
-**Wants rank. Limits filter.**
+* **Wants only affect the order.** These are the first numbered sections. A game
+  gets one point for each answered question it matches, and games with more
+  points come first. If you ask for a cooperative fantasy engine builder, games
+  that match everything are at the top and games that match nothing are at the
+  bottom, but they are still listed.
+* **Limits remove games.** These are the later sections. If four people are
+  playing, a game for up to three is removed.
+* **Complexity and time are maximums.** Choosing Medium keeps lighter games, and
+  "≤ 120m" keeps shorter ones. Games closest to what you chose are listed first,
+  so asking for a medium two hour game puts those above the short, light ones.
+* **The last section chooses the score used for sorting:** BGG rating, BGG rank,
+  or plays logged on BGG this month.
 
-* **The wants (the first numbered sections) never remove a game.** Each answered
-  question a game satisfies is worth one point, and results sort best fit first.
-  Say you want a cooperative fantasy engine builder: a game matching all four
-  goes top, a game matching three sits behind it, and a game matching none is
-  still there at the bottom. "I fancy something fantasy" is a preference, not
-  "delete everything that is not fantasy".
-* **The limits (the later sections) do filter, strictly.** If only four of
-  you can play and a game seats three, it is gone.
-* **Complexity and time are ceilings, not bands.** They ask what you
-  are *willing* to spend, so picking Medium keeps the lighter games too, and
-  "≤ 120m" keeps the short ones. Both then rank by closeness to what you asked
-  for, stepping down one notch per bucket or per time rung, so a medium two hour
-  night surfaces medium two hour games ahead of the fillers those ceilings also
-  allow. Picking Medium on a 137 game shelf leaves 89 games with the genuinely
-  medium ones on top, rather than only the 25 inside that one band.
-* **The final section** picks which score settles the order once fit and
-  closeness have had their say: BGG rating, BGG rank, or plays logged on BGG this month.
+Games are sorted by the number of wants they match, then by how close they are
+to the complexity and time you chose, then by that score.
 
-The full ordering is: how many wants a game matches, then how close it sits to
-the complexity and length you asked for, then your chosen score.
+Your answers are saved in the page's address. They survive a reload, and anyone
+you send the link to sees the same answers.
 
-Your answers are kept in the page's address, so a reload does not lose them, and
-sending somebody the link shows them the same setup.
+The counts update as you go. The header shows how many games fit your limits.
+Each want shows how many of those games match it, and each limit shows how many
+games would be left if you chose it. A choice that would leave no games is
+dimmed with its count in red, but you can still click it.
 
-Every count you see is live. The header shows how many games survive your
-limits; each want option shows how many of those games have that quality; each
-limit chip shows how many would remain if you picked it. A choice that would
-leave nothing dims and turns red, but stays clickable.
+### Missing data
 
-Missing BGG data never silently drops a game. An unrated weight passes any
-complexity bucket, an unknown play time passes any time cap, and a game with no
-player poll falls back to its box player range. It does cost a game in the
-ranking though: once you set a complexity or time limit, a game BGG cannot place
-on that axis sorts below every game it can, since there is no honest way to call
-it a good match for what you asked for.
+BGG does not have every detail for every game. A game with no complexity rating
+passes any complexity limit, a game with no play time passes any time limit, and
+a game with no player poll uses the player range on the box. Once you set a
+complexity or time limit, games missing that information are listed after
+otherwise equal games that have it.
 
-**Age is the deliberate exception, and it is the only one.** Every other limit
-asks what *you* are willing to spend, so letting an unplaceable game through and
-sinking it in the ranking costs you nothing worse than a game that turns out
-heavier or longer than you fancied. The age question asks about somebody else at
-the table, where "BGG does not know" is not a yes, so a game with no minimum age
-is excluded once you pick one. Expect a lower count than you might guess, and
-expect the lowest chip to come back empty on a grown-up shelf. Empty is the
-honest answer when nothing you own is genuinely a young child's game.
+Age works differently. If BGG has no minimum age for a game, the game is removed
+as soon as you choose an age, because we can't tell whether it suits the child
+who is playing. The lowest ages may show no games at all if nobody owns any
+young children's games.
 
 ---
 
 ## Deploy your own copy
 
-You need a GitHub account and a BoardGameGeek account. Budget a few days,
-because step 2 involves waiting on a human at BGG.
+You need a GitHub account and a BoardGameGeek account. Allow a few days, because
+BGG has to approve your API application in step 2.
 
 ### 1. Fork the repo
 
-Fork it, or use it as a template. Two things to know straight away:
+Fork it, or use it as a template. Two things to know first:
 
-* **`data/games.json` in this repo is not sample data.** It holds a real game
-  collection. Your fork will show those games until your own fetch overwrites
-  the file in step 5.
-* **GitHub Pages on a private repo needs a paid plan.** If you are on a free
-  account, keep the fork public. Your BGG token is not affected by this: it
-  lives in an encrypted Actions secret, never in the repo. See
+* **`data/games.json` contains a real collection.** Your fork shows those games
+  until you fetch your own in step 5.
+* **GitHub Pages on a private repo needs a paid plan.** On a free account, keep
+  the fork public. Your BGG token stays private either way. See
   [Keeping your token safe](#keeping-your-token-safe).
 
 ### 2. Apply for a BGG API token
 
-Since late 2025 the BGG XML API rejects unauthenticated requests with `401`.
-Apply at
+Since late 2025 the BGG XML API rejects requests without a token (`401`). Apply
+at
 [boardgamegeek.com/using_the_xml_api](https://boardgamegeek.com/using_the_xml_api).
 
-It is an application form. You describe what you are building and
-wait for approval, so start here rather than leaving it to last. A non
-commercial hobby project is exactly what they approve, and there is no fee.
+You describe what you are building and wait for approval. It is free for non
+commercial projects. Do this first, since it is the slowest step.
 
-**Two obligations come with approval:**
+BGG asks for two things in return:
 
-* **Keep the "Powered by BGG" logo.** BGG requires public facing applications to
-  display it. It is already in the header of `index.html`. Do not remove it.
-* **Identify your client honestly.** BGG matches API traffic to your registered
-  application via the User-Agent, so it must point at your copy rather than
-  mine. You do not edit any source for this: set it in the `site` block of
-  [`data/collections.config.json`](data/collections.config.json) in step 4, and
-  the fetcher builds the User-Agent from it.
+* **Keep the "Powered by BGG" logo.** Public applications have to show it. It is
+  already in the header in `index.html`.
+* **Identify your copy.** BGG matches requests to your application by their
+  User-Agent, so yours must not use my address. You set this in step 4.
 
 ### 3. Add the token as a repo secret
 
@@ -114,12 +97,12 @@ commercial hobby project is exactly what they approve, and there is no fee.
 | | |
 | --- | --- |
 | Name | `BGG_TOKEN` |
-| Value | the token BGG issued you |
+| Value | the token BGG gave you |
 
-The name must match exactly. Without it the fetch fails with a `401` and a
-message telling you so.
+The name must match exactly. Without it, the fetch fails with a `401` and a
+message about the token.
 
-### 4. List your shelves
+### 4. List your collections
 
 Edit [`data/collections.config.json`](data/collections.config.json):
 
@@ -137,119 +120,91 @@ Edit [`data/collections.config.json`](data/collections.config.json):
 }
 ```
 
-**This is the only file you need to edit to make the app yours.** The `site`
-block replaces what would otherwise be hardcoded in two places:
+This is the only file you have to edit.
 
-* `repoUrl` is where the header's GitHub badge points. The app reads it from
-  the baked data at runtime, so the value in `index.html` is only a fallback for
-  the moment before your first fetch.
-* `appUrl` becomes the User-Agent the fetcher sends to BGG. Leaving mine in
-  place would report your API requests as my application.
+* `repoUrl` is where the GitHub icon in the header links to. Until your first
+  fetch, the icon uses the link in `index.html`.
+* `appUrl` goes into the User-Agent sent to BGG. If you leave mine there, your
+  requests are counted as mine.
+* `bggUser` is the BoardGameGeek username, spelled exactly as on BGG.
+* `label` is the name shown in the app. Short names fit best.
+* `id` is used internally and **must be unique**. Two collections with the same
+  `id` are merged and can't be selected separately.
+* `options` sets which BGG statuses to include. With only `own` on, you get the
+  games people own. If you turn on `wishlist` or `preordered`, those games are
+  mixed in and the app can't tell them apart.
 
-And the shelves themselves:
-
-* `bggUser` is the BoardGameGeek username, exactly as BGG spells it.
-* `label` is what appears on the shelf card. Short names read best.
-* `id` is an internal key. **It must be unique.** Two shelves sharing an `id`
-  will merge into one and you will not be able to select them separately.
-* `options` picks which BGG statuses to pull. Leave `own: true` on its own for a
-  "what can we actually play" shelf. These combine with OR and the app cannot
-  tell them apart afterwards, so only enable `wishlist` or `preordered` if you
-  genuinely want those games mixed in.
-
-### 5. Bake your data
+### 5. Fetch your data
 
 **Actions → Fetch BGG collections → Run workflow**
 
-It reads your config, pulls each collection server side, enriches every game
-(weight, player counts, times, categories, mechanics, BGG rank, the suggested
-players poll, plays this month, shelf avatars), and commits a fresh
-`data/games.json`. It also runs weekly on its own.
+This downloads each collection and the details of every game, then commits a new
+`data/games.json`. It also runs every week. A large collection takes a few
+minutes, because BGG queues the requests and the script waits between them.
 
-A large collection takes a few minutes, since BGG queues collection requests and
-the fetcher waits politely between calls.
-
-> If your fork has branch protection on `main`, this step fails: the workflow
-> commits the refreshed data directly. Either allow the `github-actions` bot to
-> push, or drop the protection.
+> If `main` is protected in your fork, this step fails, because the workflow
+> commits straight to it. Allow the `github-actions` bot to push, or remove the
+> protection.
 
 ### 6. Turn on Pages
 
 **Settings → Pages → Build and deployment → Source = Deploy from a branch**,
 branch `main`, folder `/ (root)`, Save.
 
-GitHub serves the files as they are. A `.nojekyll` file is included so it does
-not try to run Jekyll over them. There is no build step and no deploy workflow,
-so every push to `main` republishes automatically, including the weekly data
-refresh.
-
-Your site appears at `https://<you>.github.io/<repo>/` within a minute or so.
+Your site appears at `https://<you>.github.io/<repo>/` after a minute or so.
+Every push to `main` publishes it again, including the weekly data update.
 
 ---
 
 ## Installing it as an app
 
-Gameknight is a PWA, so it can be added to a phone's home screen or installed
-as a desktop app and then opens in its own window with no browser chrome. There
-is nothing to switch on: it works in your fork as soon as Pages is serving over
-HTTPS, which it always is.
+Gameknight can be installed on a phone or computer, where it opens in its own
+window. This works in forks too, with no extra setup.
 
-* **Android and desktop Chrome or Edge** offer an install button in the address
-  bar, or under the browser menu.
-* **iOS Safari** uses Share, then Add to Home Screen.
+* **Android, and Chrome or Edge on a computer:** use the install button in the
+  address bar or the browser menu.
+* **Safari on iOS:** tap Share, then Add to Home Screen.
 
-Once installed it opens offline too, showing the shelf from the last time you
-had signal. Two rules keep that from going stale, both in
-[`sw.js`](sw.js):
+It also opens offline, with the data from your last visit. The caching rules are
+in [`sw.js`](sw.js):
 
-* Page loads and `games.json` go to the **network first**, falling back to the
-  cache only when the network fails. A push to `main` and the weekly data
-  refresh reach you on the next load, exactly as they would without the app
-  installed.
-* Everything else same origin is served from cache and replaced in the
-  background, so a stale file is used at most once.
+* Pages and `games.json` are loaded from the network. The cache is only used
+  when that fails.
+* Other files from the site are loaded from the cache and updated in the
+  background, so a change can take one extra reload to appear.
+* Box art comes from BGG's servers and is not cached by the app. Offline, games
+  may show their initials instead.
 
-Box art is the exception. Those images live on BGG's servers, so they are left
-to the browser and will not appear offline; the monogram tiles stand in for
-them, the same as when an image fails to load normally.
-
-**Making it yours.** The name and colours live in
-[`manifest.webmanifest`](manifest.webmanifest), and the icons in `icons/` are a
-paper knight on the ink background from the header. Replace the PNGs, keeping
-the filenames and sizes, and the installed app is branded as yours. Every path
-in the manifest is relative, so none of this needs editing for a fork served
-from a repo subpath.
+To use your own name, colours and icons, edit
+[`manifest.webmanifest`](manifest.webmanifest) and replace the PNGs in `icons/`,
+keeping the same filenames and sizes.
 
 ---
 
 ## Keeping your token safe
 
-Worth stating plainly, since the repo is likely public:
-
-* The token lives **only** in the encrypted Actions secret and the CI job. It is
-  never committed and never sent to the browser.
-* **Forks of your repo do not inherit your secrets.** Anyone forking you needs
-  their own token.
-* The fetch workflow runs only on a schedule or manual dispatch, never on
-  `pull_request`, so a pull request from a stranger cannot run a job that can
-  read your secret.
-* The practical trust boundary is **who has write access to your repo**, since a
-  collaborator could change a workflow. Only add people you would trust with the
-  token itself.
-* `.env` is gitignored, so a local token file cannot be committed by accident.
+* The token is stored as an encrypted Actions secret and is only used by the
+  fetch workflow. It is never committed or sent to the browser.
+* Forks do not copy your secrets. Anyone who forks your repo needs their own
+  token.
+* The fetch workflow runs on a schedule or when started by hand. Pull requests
+  can't start it.
+* Anyone with write access to your repo could change a workflow and read the
+  token, so only add people you trust with it.
+* `.env` is in `.gitignore`, so a local token file won't be committed by
+  accident.
 
 ---
 
 ## Local development
 
-No build step. Serve the folder over HTTP, since ES modules need a real origin:
+There is nothing to build, but the page has to be served over HTTP:
 
 ```bash
 npm run serve      # http://localhost:8080
 ```
 
-To refresh the data locally instead of via Actions, you need your usernames in
-the config and your token in the environment:
+To fetch the data on your own computer:
 
 ```bash
 npm install
@@ -259,123 +214,87 @@ BGG_TOKEN=your_token_here npm run fetch
 ### Tests
 
 ```bash
-npm test           # node --test, no dependencies beyond node itself
-npm run audit      # how each want option performs against YOUR shelf
-npm run smoke      # drives the real page in your own Chrome, local only
+npm test           # unit tests, after npm install
+npm run audit      # how many of your games match each want
+npm run smoke      # opens the page in Chrome and clicks through it
 ```
 
-`npm run smoke` needs Chrome and a one-off `npm install --no-save
-playwright-core`. It is not a dependency and CI does not run it, so run it
-yourself after touching `js/app.js` or `sw.js`.
+`npm test` covers the sorting and filtering rules, the BGG parser, the links
+that store answers, and the format of `games.json`. The tests do not depend on
+which games you own, so they should pass in any fork.
 
-`npm test` checks what is true for every fork whatever games they own: that the
-questions are shaped the way the app reads them, that every predicate hands back
-a real boolean even for a game BGG has barely tagged, that the complexity
-buckets ascend without gaps or overlaps, that the pool unions shelves rather
-than intersecting them, that an unanswered want filters nothing, and that the
-baked data has the fields the cards and the sorting need.
+`npm run audit` lists how many of your games match each option. It points out
+options that match almost nothing, which usually means the search text does not
+match BGG's wording, and options that match more than half your games, which
+hardly change the order. It never fails.
 
-It also pins the ordering rules described above, which is the part worth having
-if you start changing them: that complexity and time really are ceilings rather
-than bands, that missing data always survives a limit but never outranks data we
-have, that ticking five options inside one question is still worth one point,
-that a game matching no wants is ranked last rather than dropped, and that fit
-beats closeness which beats whichever score you chose.
-
-`npm run audit` is the other half, and it deliberately never fails. It prints
-every option with its count against your collection and flags the two shapes
-worth a second look: an option almost nothing matches, which usually means a
-needle that does not match BGG's wording rather than a gap in your shelf, and an
-option matching more than half of it, which barely reorders anything when
-chosen. Both are judgements about a particular collection, so they are yours to
-make rather than something CI should decide.
+`npm run smoke` needs Chrome and `npm install --no-save playwright-core`. It does
+not run in CI, so run it yourself after changing `js/app.js` or `sw.js`.
 
 ### Linting
 
-ESLint (JS), Stylelint (CSS) and html-validate (HTML) run alongside the tests on
-every push and pull request via
-[`.github/workflows/lint.yml`](.github/workflows/lint.yml). All are dev only:
-nothing extra reaches the browser.
-
 ```bash
 npm run lint       # check JS, CSS and HTML
-npm run lint:fix   # autofix what is safely fixable in JS and CSS
+npm run lint:fix   # fix what can be fixed automatically in JS and CSS
 ```
 
-The rules favour catching bugs over enforcing style. The CSS config disables the
-cosmetic rules that would fight the stylesheet's compact one line declarations,
-the JS config keeps the correctness ones, and the HTML config in
-[`.htmlvalidate.json`](.htmlvalidate.json) keeps the structural checks that
-matter for a hand maintained page: unclosed tags, duplicate ids, images with no
-alt text, elements nested where they are not allowed. Its one cosmetic rule is
-set to match the markup rather than rewrite it, since `index.html` closes its
-void elements and there is no reason to argue about that.
-
-html-validate has no autofix, so `lint:fix` covers JS and CSS only.
+This uses ESLint, Stylelint and html-validate. The tests and the linters run on
+every pull request and every push to `main`.
 
 ---
 
-## How it is wired
+## How the code is organised
 
 ```
-BGG XML API  ->  (GitHub Action, weekly)  ->  data/games.json  ->  static page
+BGG XML API  ->  GitHub Action (weekly)  ->  data/games.json  ->  static page
 ```
 
-| File | Role |
+| File | What it does |
 | --- | --- |
-| `index.html` | Page shell: header, the roots the app renders into, font links. |
-| `js/app.js` | The whole app: state, the twelve sections, fit scoring, verdict view, quick look sheet, guided scroll. |
-| `js/questions.js` | **The wants.** Every question and the `match(game)` predicate behind each answer, plus the complexity buckets. |
-| `js/data.js` | Loads `games.json`, builds the pool from the selected shelves, applies predicates. |
-| `js/ranking.js` | **The ordering rules.** Limits, fit scoring, the weight and time ceilings, the sort. Pure functions, no state. |
-| `js/link.js` | Writes the answers to the URL and reads them back, for reloads and shared links. |
-| `css/styles.css` | All styling. Fluid, no media queries. |
-| `sw.js` | Service worker: makes the page installable and lets it open offline. |
-| `manifest.webmanifest` | App name, colours and icons for an installed copy. |
-| `icons/` | Install icons. Replace these to brand your fork. |
-| `scripts/fetch-bgg.mjs` | Server side BGG fetcher. Handles the async 202 queue, the Bearer token, and enrichment. |
-| `scripts/parse-bgg.mjs` | Turns BGG's XML into the game objects in `games.json`. Pure functions, no network. |
-| `.github/workflows/fetch-collections.yml` | Runs the fetcher weekly and on demand, commits the result. |
-| `.github/workflows/lint.yml` | Tests and lints on push and pull request. |
-| `test/` | `node --test` suite. Structure and behaviour, never shelf counts. |
-| `scripts/audit-questions.mjs` | `npm run audit`: how each want option performs against your shelf. |
-| `scripts/smoke.mjs` | `npm run smoke`: boots the page in Chrome, online and offline. Local only. |
-| `data/collections.config.json` | Which BGG users to pull. |
-| `data/games.json` | The baked data the page reads. Generated, but committed. |
+| `index.html` | The page header and the empty elements the app fills in. |
+| `js/app.js` | The interface: state, sections, results and the game details panel. |
+| `js/questions.js` | The wants, the rule behind each answer, and the complexity levels. |
+| `js/ranking.js` | The limits and the sorting rules. |
+| `js/data.js` | Loads `games.json` and combines the selected collections. |
+| `js/link.js` | Saves the answers in the URL and reads them back. |
+| `css/styles.css` | All the styles. |
+| `sw.js` | The service worker, for installing and offline use. |
+| `manifest.webmanifest` | Name, colours and icons of the installed app. |
+| `icons/` | The app icons. |
+| `scripts/fetch-bgg.mjs` | Downloads the collections and game details from BGG. |
+| `scripts/parse-bgg.mjs` | Turns BGG's XML into the format used in `games.json`. |
+| `scripts/audit-questions.mjs` | The `npm run audit` report. |
+| `scripts/smoke.mjs` | The `npm run smoke` browser check. |
+| `test/` | Unit tests. |
+| `data/collections.config.json` | Which BGG users to fetch, and the site's addresses. |
+| `data/games.json` | The game data. Generated, do not edit by hand. |
+| `.github/workflows/fetch-collections.yml` | Fetches and commits the data. |
+| `.github/workflows/lint.yml` | Runs the tests and the linters. |
 
-### Reshaping the questions
+### Changing the questions
 
-Every want lives in [`js/questions.js`](js/questions.js) as a plain object with
-a `match(game)` predicate per answer. Add, remove or reword them freely and
-reload. No build step.
+The wants are in [`js/questions.js`](js/questions.js). Each answer has a
+`match(game)` function that returns true or false. You can add, remove or reword
+them, then reload the page.
 
-Matching on categories and mechanics is case insensitive substring, so a needle
-like `Draft` catches "Card Drafting", "Open Drafting" and "Action Drafting".
-That is convenient but blunt, so check your counts after editing: an option that
-reads `0` against a shelf you know contains such games usually means the needle
-does not match BGG's exact wording.
+Most answers look for text in BGG's categories and mechanics, ignoring case.
+`Draft` finds "Card Drafting", "Open Drafting" and "Action Drafting". If an
+option shows `0` and you know you own games like that, check how BGG spells it.
 
-Because wants score rather than filter, predicates can overlap happily. A game
-can be both thinky and confrontational without anything breaking.
+A game can match several answers to the same question.
 
 ---
 
-## Notes and limits
+## Notes
 
-* **The data is baked weekly, not live.**
-* **Plays this month** counts plays logged on BGG by everyone, not by you. It is
-  a "what is hot right now" signal, matching the other two sorts which are also
-  global BGG metrics.
-* **Player fit** uses BGG's suggested players poll rather than just the box.
-  Pick Best, Recommended, or Playable (what the box says). Games with no poll votes fall back to
-  the box range in all three modes.
-* **Expansions are excluded** from collections, since you cannot sit down and
-  play one on its own.
-* Thumbnails come from BGG's CDN at up to 200x150. Ones that fail to load fall
-  back to a monogram tile.
-* Game data is © BoardGameGeek, fetched via their XML API under a non commercial
-  registration.
+* The data is updated once a week.
+* "Plays this month" counts plays logged by everyone on BGG, not just by you.
+* Best and Recommended player counts come from BGG's player poll. Playable uses
+  the range on the box, and so does any game without poll votes.
+* Expansions are left out, because you can't play them on their own.
+* Game data is © BoardGameGeek, fetched through their XML API under a non
+  commercial registration.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+GNU Affero General Public License v3.0. See [LICENSE](LICENSE).

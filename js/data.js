@@ -1,4 +1,4 @@
-// data.js. Loads the baked collection data and exposes pool/filter helpers.
+// data.js. Loads games.json and has the shelf and filter helpers.
 
 export async function loadData() {
   const res = await fetch('./data/games.json', { cache: 'no-cache' });
@@ -8,8 +8,7 @@ export async function loadData() {
   return data;
 }
 
-// The pool is the union of the selected shelves: a game is in play if anyone
-// selected owns it. (The old "everyone owns" intersection mode is gone.)
+// All the games owned by anyone on the selected shelves.
 export function poolFor(data, selectedIds) {
   const sel = new Set(selectedIds);
   if (!data || sel.size === 0) return [];
@@ -23,8 +22,8 @@ export function applyFilters(games, predicates) {
   return games.filter((g) => active.every((p) => p(g)));
 }
 
-// Turn one question's selected option ids into a single predicate (or null).
-// Nothing selected → null → that question doesn't filter at all.
+// Turn one question's selected option ids into a single predicate. Returns null
+// when nothing is selected, and the question has no effect.
 export function questionPredicate(question, selectedIds) {
   const ids = selectedIds || [];
   if (ids.length === 0) return null;

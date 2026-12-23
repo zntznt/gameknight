@@ -1,6 +1,6 @@
-// The offline shelf only opens if every module the app imports is precached.
-// A missing one is easy to overlook, since the HTTP cache or a second visit
-// papers over it.
+// The page only opens offline if every module it imports is in the worker's
+// list. A missing one is easy to overlook, because the browser's own cache can
+// hide it.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';

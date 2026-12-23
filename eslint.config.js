@@ -2,7 +2,7 @@
 //
 // Two environments live in this repo:
 //   js/       browser ES modules, loaded directly by index.html (no build step)
-//   scripts/  Node, run by the GitHub Action that bakes data/games.json
+//   scripts/  Node, run by the GitHub Action that writes data/games.json
 //
 // Lint-only tooling: nothing here is shipped to the browser.
 //
@@ -79,7 +79,7 @@ const sharedRules = {
   'no-else-return': ['error', { allowElseIf: true }],
   'no-lonely-if': 'error',
   'default-case-last': 'error',
-  'no-console': 'off', // the fetcher's progress logging is the point
+  'no-console': 'off', // the scripts log their progress
 };
 
 export default [

@@ -1,6 +1,4 @@
-// The pool and filter helpers, against fixtures rather than the real shelf.
-// These encode the rule the whole app rests on: limits remove games, wants
-// never do.
+// The shelf and filter helpers, tested with made-up games.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,8 +27,7 @@ test('missing data means no games rather than a crash', () => {
   assert.deepEqual(poolFor(null, ['a']), []);
 });
 
-// The union, not the intersection. Picking two shelves should widen the night's
-// options, not narrow them to what both people happen to own.
+// Two shelves together give all the games on either one.
 test('selecting shelves unions them, counting a shared game once', () => {
   assert.deepEqual(named(poolFor(DATA, ['a'])), ['Both', 'Only A']);
   assert.deepEqual(named(poolFor(DATA, ['a', 'b'])), ['Both', 'Only A', 'Only B']);
@@ -71,8 +68,7 @@ const Q_MULTI = {
 };
 const Q_SINGLE = { id: 's', type: 'single', options: Q_MULTI.options };
 
-// This null is what makes a want optional. There is no separate "doesn't
-// matter" control anywhere in the UI; leaving a question blank is the control.
+// Returning null is what makes a want optional.
 test('an unanswered question filters nothing', () => {
   assert.equal(questionPredicate(Q_MULTI, []), null);
   assert.equal(questionPredicate(Q_MULTI, undefined), null);

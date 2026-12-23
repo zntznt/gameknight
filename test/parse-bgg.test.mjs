@@ -1,5 +1,5 @@
-// The BGG parser, fed XML shaped like the API's `thing` response. A mistake
-// here does not crash the weekly bake, it quietly commits wrong data.
+// The BGG parser, tested with XML like the API's `thing` response. A mistake
+// here would not crash the weekly fetch, it would commit wrong data.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';

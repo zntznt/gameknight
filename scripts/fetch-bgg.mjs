@@ -17,11 +17,9 @@ const API = 'https://boardgamegeek.com/xmlapi2';
 const CONFIG_PATH = new URL('../data/collections.config.json', import.meta.url);
 const OUT_PATH = new URL('../data/games.json', import.meta.url);
 const CHUNK = 20; // ids per `thing` request
-// Identifies this client to BGG, which is how they match API traffic to a
-// registered application. Set `site.appUrl` in data/collections.config.json
-// rather than editing this: main() overwrites UA from the config before any
-// request goes out. The literal here is only a fallback for a config with no
-// site block.
+// Identifies this site to BGG, which matches requests to registered
+// applications. Set `site.appUrl` in data/collections.config.json instead of
+// editing this. It is only used when the config has no site block.
 let UA = 'Gameknight/0.1 (+https://github.com/zntznt/gameknight) collection baker';
 const uaFor = (appUrl) => `Gameknight/0.1 (+${appUrl}) collection baker`;
 const TOKEN = (process.env.BGG_TOKEN || process.env.BGG_API_TOKEN || '').trim();
@@ -38,8 +36,7 @@ async function bggGet(url, { tries = 8 } = {}) {
       if (TOKEN) headers['Authorization'] = `Bearer ${TOKEN}`;
       res = await fetch(url, { headers });
     } catch (e) {
-      // Keep the cause around: if every attempt fails at the network layer,
-      // "kept us waiting too long" alone gives no clue why.
+      // Keep the cause, so the final error can say why every attempt failed.
       lastNetworkError = e;
       await sleep(2000 * (i + 1));
       continue;
@@ -84,13 +81,14 @@ async function fetchCollectionIds(username, options) {
   if (options.own !== false) flags.push('own=1');
   if (options.wishlist) flags.push('wishlist=1');
   if (options.preordered) flags.push('preordered=1');
-  // Safety net: with no status filter, BGG returns the user's ENTIRE collection
-  // (rated, commented, previously owned, wishlisted…). Fall back to owned-only.
+  // With no status filter, BGG returns everything the user has ever added
+  // (rated, commented, previously owned, wishlisted…). Use owned games only
+  // instead.
   if (flags.length === 0) {
     console.warn(`    ⚠ No status filter set for "${username}", defaulting to own=1.`);
     flags.push('own=1');
   }
-  // excludesubtype drops expansions, since you can't sit down and play one.
+  // excludesubtype leaves out expansions, which can't be played on their own.
   const url = `${API}/collection?username=${encodeURIComponent(username)}&brief=1&excludesubtype=boardgameexpansion&${flags.join('&')}`;
   console.log(`  → collection for ${username}`);
   const xml = await bggGet(url);
@@ -129,16 +127,13 @@ function monthRange() {
   return { min, max: now.toISOString().slice(0, 10) };
 }
 
-// How much a game is being played on BGG *by everyone* this month, a "what's
-// hot right now" signal, which is what section 10 sorts by. This is global, to
-// match the other two sorts (BGG rating and BGG rank); it is deliberately NOT
-// the shelf owners' own logged plays, which would be near-zero for anyone who
-// doesn't keep a play log.
+// How many plays of a game everyone on BGG logged this month, for the "plays"
+// sort. The shelf owners' own plays are not used, because most people don't log
+// them.
 //
-// /plays accepts `id` (a thing id) INSTEAD of `username`, returning every
-// user's plays of that game. We only need the count, and the response's root
-// `total` attribute carries it for the filtered range, so one page-1 request
-// per game, no pagination through thousands of plays.
+// /plays accepts `id` (a thing id) instead of `username`. The root `total`
+// attribute has the count for the whole date range, so one request per game is
+// enough.
 async function fetchGlobalPlays(gameId, range) {
   const url = `${API}/plays?id=${gameId}&mindate=${range.min}&maxdate=${range.max}&page=1`;
   try {

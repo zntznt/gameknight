@@ -1,6 +1,5 @@
-/* Gameknight. Warm paper, chess-knight identity.
-   Mobile-first and fluid: no media queries, sizing comes from clamp(),
-   repeat(auto-fit, minmax()) and flex wrap, so it works from 320px up. */
+/* Gameknight. Sized with clamp(), repeat(auto-fit, minmax()) and flex wrap
+   instead of breakpoints. Works from 320px up. */
 
 :root {
   --paper: #f4efe6; /* page ground */
@@ -22,10 +21,10 @@
 }
 
 * { box-sizing: border-box; }
-/* No overflow-x:hidden here. It makes html/body a scroll container, which
-   silently kills `position: sticky` on the header, and the guided scroll
-   measures against a sticky header, so it breaks that too. The layout is
-   genuinely non-overflowing instead (see .layout > * { min-width: 0 }). */
+/* Do not add overflow-x: hidden here. It turns html/body into a scroll
+   container, which breaks the sticky header and the guided scroll that
+   measures against it. Overflow is prevented with .layout > * { min-width: 0 }
+   instead. */
 html, body { margin: 0; padding: 0; }
 
 body {
@@ -55,8 +54,8 @@ a:hover { color: var(--accent); }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
-/* The verdict is a short, self-contained read. The live count and strip are
-   board controls, so the header scrolls away with the page there. */
+/* The count and the shelf strip are not shown with the results, so the header
+   scrolls away with the page there. */
 .gk-header--flat { position: static; }
 .gk-headrow {
   max-width: 900px;
@@ -64,10 +63,8 @@ a:hover { color: var(--accent); }
   display: flex;
   align-items: center;
 
-  /* Tightens only at the narrow end. The row carries four fixed width items
-     (knight mark, BGG pill, GitHub badge) around one elastic one, so at 320px
-     the gaps are the cheapest few pixels to give back to the wordmark.
-     Named because .gk-mark--tucked has to cancel its own share of it. */
+  /* Smaller gaps on narrow screens leave more room for the wordmark. This is a
+     variable because .gk-mark--tucked has to cancel it. */
   --headrow-gap: clamp(6px, 2.2vw, 9px);
 
   gap: var(--headrow-gap);
@@ -75,20 +72,13 @@ a:hover { color: var(--accent); }
 .gk-headrow--top { padding: 5px 16px; }
 .gk-headrow--live { padding: 0 16px 4px; min-width: 0; }
 
-/* The knight stands on the page rather than sitting in a tile: no ground, no
-   corner radius, just the silhouette in ink beside the wordmark. The app icons
-   keep their tile, since a home screen and a browser tab both need a ground of
-   their own to sit on.
-
-   Sized by height with width auto, because the artwork is taller than it is
-   wide and a square box would letterbox it. The height tracks the wordmark's
-   own clamp so the two shrink together on narrow screens. */
+/* Sized by height because the knight is taller than it is wide. The height
+   uses the same clamp as the wordmark, so they shrink together. */
 .gk-mark {
   --mark-h: clamp(22px, 7.2vw, 27px);
 
-  /* Width stated rather than derived from the SVG, because a collapse cannot be
-     animated from `auto`. 0.8321 is the artwork's own ratio, 1085.178/1304.128,
-     so this is the width it would have taken anyway. */
+  /* An explicit width, because `auto` can't be animated. 0.8321 is the
+     drawing's own ratio, 1085.178/1304.128. */
   --mark-w: calc(var(--mark-h) * 0.8321);
 
   height: var(--mark-h);
@@ -103,13 +93,9 @@ a:hover { color: var(--accent); }
 }
 .gk-mark svg { height: 100%; width: auto; display: block; }
 
-/* Tucked away while the introduction card is showing its own, much larger
-   knight. Two marks on screen at once is one too many, and the header has
-   better uses for the width on a phone.
-   Width AND the negative margin both matter: a zero-width flex item still
-   contributes its gap, so without cancelling that the wordmark would stop
-   short of where it should land. Defaulting to the visible state means a
-   browser without IntersectionObserver simply keeps the knight. */
+/* Hidden while the larger knight in the introduction card is on screen. The
+   negative margin cancels the flex gap, which a zero-width item still gets.
+   Without IntersectionObserver the knight just stays visible. */
 .gk-mark--tucked {
   width: 0;
   margin-right: calc(-1 * var(--headrow-gap));
@@ -117,38 +103,32 @@ a:hover { color: var(--accent); }
   transform: translateX(-4px);
 }
 
-/* The hand-off is decoration. Anyone who has asked for less movement gets the
-   end states without the travel. */
+/* No animation for people who ask for reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   .gk-mark { transition: none; }
 }
 .gk-wordmark {
   font-family: var(--serif);
 
-  /* "Gameknight" needs 111px at 23px, and below about 330px the row cannot
-     spare that, so the title was being cut mid-word on the smallest phones.
-     6.2vw reaches the full 23px by 371px, which leaves every real handset from
-     the 375px iPhone up looking exactly as it did, and tapers only below that. */
+  /* "Gameknight" is 111px wide at 23px, which does not fit below about 330px.
+     6.2vw reaches 23px at 371px, so only narrower phones get smaller text. */
   font-size: clamp(19px, 6.2vw, 23px);
 
-  /* Not 1. A line box exactly one font-size tall stops at the baseline, and the
-     overflow:hidden below then slices the descender off the g in "knight".
-     1.25 leaves room for the full glyph and still sits under the 32px header
-     badges, so the row does not grow. */
+  /* At line-height 1, overflow: hidden cuts off the bottom of the g. 1.25 fits
+     the whole letter and is still shorter than the 32px header icons. */
   line-height: 1.25;
   letter-spacing: -0.01em;
   flex: 1 1 auto;
   min-width: 0;
 
-  /* Below the 320px floor the stylesheet targets, ellipsis rather than letting
-     the title spill across the BGG logo. */
+  /* Below 320px, cut the title short so it does not overlap the BGG logo. */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* BGG attribution is required for public-facing API use. The white ground is
-   mandatory: the artwork is dark-on-transparent and would vanish on paper. */
+/* BGG requires this logo on public sites. It needs a white background because
+   the artwork is dark and transparent. */
 .gk-bgg {
   height: 32px;
   flex: 0 0 auto;
@@ -217,9 +197,8 @@ a:hover { color: var(--accent); }
 .gk-strip__empty { font-size: 12px; color: var(--muted); padding-left: 6px; white-space: nowrap; }
 
 /* ============================================================== tiles ===== */
-/* The explicit minmax(0,1fr) track matters: without it the row is content-sized,
-   the <img> sizes itself by its own aspect ratio, and the tile crops the art
-   instead of centre-cropping it. Applies at every tile size. */
+/* minmax(0, 1fr) keeps the image to the tile's size. Without it the row grows
+   to fit the image, and the art is no longer cropped from the centre. */
 .gk-tile {
   flex: 0 0 auto;
   display: grid;
@@ -259,29 +238,23 @@ a:hover { color: var(--accent); }
   gap: 24px;
 }
 
-/* The one line that says what this is. Sits above section 00 in the scroll area,
-   not in the sticky header, so it costs no height once you are past it. */
-/* A card, so the introduction is an object among objects rather than prose
-   floating on the board. Same ground, border and radius as an option chip. */
+/* The introduction. It scrolls away with the page, unlike the header. */
+/* Same background as an option chip. */
 .gk-intro {
   margin: 0;
   display: flex;
   align-items: center;
   gap: clamp(13px, 3.6vw, 20px);
 
-  /* Deliberately the .gk-hero treatment rather than the .gk-option one. Those
-     are the app's two big statement cards, one opening the board and one
-     closing it, so they should read as the same class of object: the stronger
-     border, the 12px radius, the same generous padding. It had been 10px and
-     --line, which made it neither, and 10px was the only one in the file. */
+  /* Same border, radius and padding as .gk-hero, the card that shows the
+     result. */
   padding: clamp(16px, 4vw, 26px);
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--paper-hi);
 }
 .gk-intro__text { display: grid; gap: 6px; min-width: 0; }
-/* Ink on paper here, the inverse of the header tile, and big enough to read as
-   an anchor rather than a repeat of the 27px one above it. */
+/* Dark on light, the opposite of the icon. */
 .gk-intro__mark {
   height: clamp(40px, 11vw, 54px);
   width: auto;
@@ -289,38 +262,29 @@ a:hover { color: var(--accent); }
   color: var(--ink);
   display: block;
 }
-/* Focused from script when a view changes, never by tabbing, so no ring. */
+/* Only focused by script when the view changes, so it has no focus ring. */
 main h1:focus { outline: none; }
 
 .gk-lede {
   margin: 0;
   font-family: var(--serif);
 
-  /* Explicitly 400, as .gk-sectitle also is. Instrument Serif ships one weight,
-     so an h1's default bold gets synthesized by the browser, and faux bold on a
-     display serif looks like a mistake. */
+  /* Instrument Serif only comes in 400. An h1 is bold by default, and the
+     browser would fake the bold. */
   font-weight: 400;
 
-  /* Ink, not muted, and only a notch under the section titles. Set dim and
-     small it read as a failed section heading rather than the page's opening
-     line: same serif, same question shape, less weight, directly above a black
-     one. Full ink stops it competing from below, and the size keeps it from
-     out-shouting the workflow it introduces. */
+  /* Full ink, slightly smaller than the section titles. In a lighter colour it
+     looked like one of them. */
   font-size: clamp(20px, 5vw, 25px);
   line-height: 1.2;
   color: var(--ink);
 
-  /* Both lines here are short blocks that wrap, and left alone they wrap badly:
-     the supporting line below dropped a lone "game." onto its own line at every
-     width from 600px up, which is every desktop. balance evens the lines out
-     instead of filling the first and stranding the remainder. Ignored by
-     browsers that do not have it, which just puts the old wrapping back. */
+  /* Stops a single word being left alone on the last line. Browsers without
+     support wrap as usual. */
   text-wrap: balance;
 }
 
-/* Small and quiet is right HERE, unlike on the line above it: this sits under
-   an ink heading it clearly belongs to, rather than floating above a blacker
-   one it appears to be losing to. */
+/* Smaller and lighter, since it belongs to the heading above it. */
 .gk-lede__sub {
   margin: 0;
   font-size: clamp(14px, 3.7vw, 15px);
@@ -431,12 +395,10 @@ main h1:focus { outline: none; }
 .gk-shelf__link:hover { border-color: var(--ink); color: var(--accent); }
 
 /* --- 01–05 wants ---------------------------------------------------------- */
-/* --cols caps how many columns may form, so a question never ends on a lonely
-   orphan chip. app.js sets it to a divisor of that question's option count when
-   one exists; the 99 default means "no cap" and leaves the plain auto-fit
-   behaviour untouched. Still no media query: max() hands back to the 158px floor
-   as soon as one share of the row would be narrower than that, so a six option
-   question steps 3 across, then 2, then 1 as the screen narrows. */
+/* --cols is the most columns a question may use. app.js sets it to a divisor
+   of the number of options where it can, so the last row is full. The default
+   of 99 means no limit. max() keeps every column at least 158px wide, so six
+   options go from 3 columns to 2 to 1 as the screen narrows. */
 .gk-options {
   --cols: 99;
   --gap: 8px;
@@ -469,7 +431,7 @@ main h1:focus { outline: none; }
 .gk-option__count--zero { color: var(--accent-text); }
 
 /* --- 06–11 limits --------------------------------------------------------- */
-/* auto-fit so chips fill the row evenly rather than trailing off ragged-left */
+/* auto-fit, so the chips fill the whole row */
 .gk-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px; }
 .gk-chip {
   font: inherit;
@@ -495,8 +457,8 @@ main h1:focus { outline: none; }
 .gk-chip:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
 .gk-hint { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
 .gk-chip__sub { font-family: var(--mono); font-size: 11px; opacity: 0.7; letter-spacing: 0.04em; }
-/* A limit that would leave nothing flags its count, same as a want option.
-   Full opacity so the vermilion actually reads against the dimmed chip. */
+/* Shows the count in red when a limit would leave no games, as the want
+   options do. Full opacity keeps the red readable on a dimmed chip. */
 .gk-chip__sub--zero { color: var(--accent-text); opacity: 1; }
 
 /* ========================================================= action bar ===== */
@@ -534,8 +496,7 @@ main h1:focus { outline: none; }
 }
 .gk-deal:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
 .gk-deal:disabled { opacity: 0.45; cursor: not-allowed; }
-/* An SVG now rather than a text glyph, so it is sized rather than set. Height
-   only, because the artwork is taller than it is wide. */
+/* Height only, because the drawing is taller than it is wide. */
 .gk-deal__knight { height: 17px; width: auto; display: block; }
 
 /* ============================================================ verdict ===== */
@@ -624,10 +585,10 @@ main h1:focus { outline: none; }
 }
 .gk-tag--sort { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 .gk-tag--fit { color: var(--paper-hi); background: var(--fit); border-color: var(--fit); }
-/* Quieter than the rest: it qualifies the verdict rather than praising it. */
+/* Lighter than the rest, since it is a note about the result. */
 .gk-tag--muted { color: var(--muted); border-style: dashed; }
 
-/* Which wants the tags' "matches 2 of 3" is counting. */
+/* Lists the preferences counted in "matches 2 of 3". */
 .gk-why { font-size: 13px; line-height: 1.45; color: var(--muted); }
 .gk-why:empty { display: none; }
 .gk-why__has { color: var(--fit); }
@@ -677,7 +638,7 @@ main h1:focus { outline: none; }
 .gk-row__text { min-width: 0; display: grid; gap: 2px; }
 .gk-row__name { font-weight: 600; font-size: 15px; line-height: 1.2; }
 .gk-row__meta { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* short + nowrap: the long sort form starves the game name at phone width */
+/* short + nowrap: a longer label leaves no room for the game's name on phones */
 .gk-row__tag {
   margin-left: auto;
   font-family: var(--mono);

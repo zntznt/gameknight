@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Filter your board game collections down to the perfect game for the table.",
+  "description": "Pick a game for tonight from your BoardGameGeek collection.",
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
     "smoke": "node scripts/smoke.mjs",

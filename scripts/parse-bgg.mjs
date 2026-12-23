@@ -1,5 +1,5 @@
 // parse-bgg.mjs
-// Turns BGG's XML into the game objects baked into data/games.json. Kept apart
+// Turns BGG's XML into the game objects saved in data/games.json. Kept apart
 // from fetch-bgg.mjs, which starts fetching as soon as it loads, so the tests
 // can import this without touching the network.
 
@@ -13,8 +13,8 @@ export const parser = new XMLParser({
   // NB: isArray is consulted for ATTRIBUTES as well as elements. Without the
   // !isAttribute guard, the name="..." attribute on <rank> and <poll> gets
   // wrapped in an array, so `r.name === 'boardgame'` and
-  // `p.name === 'suggested_numplayers'` silently never match, which zeroed
-  // every rank and dropped every player poll from the bake.
+  // `p.name === 'suggested_numplayers'` never match, which zeroed
+  // every rank and dropped every player poll from the data.
   isArray: (name, _jpath, _isLeafNode, isAttribute) =>
     !isAttribute && ['item', 'link', 'name', 'rank', 'poll', 'results', 'result'].includes(name),
 });

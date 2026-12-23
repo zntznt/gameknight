@@ -1,28 +1,20 @@
-// ranking.js. How a shelf is narrowed and then ordered.
+// ranking.js. Filters the games and puts them in order.
 //
-// Everything here is a pure function of the arguments it is handed. It was all
-// inside app.js reading a module-level `state` object, which made the ordering
-// rules the one part of the app no test could reach: app.js calls boot() at
-// import, so merely importing it needs a browser.
+// Everything here is a pure function, kept apart from app.js so it can be
+// tested without a browser. app.js has small wrappers that pass in its state.
 //
-// app.js keeps one-line wrappers that supply `state`, so nothing at the call
-// sites changed. The point of the split is that the rules can now be stated as
-// examples rather than only as prose.
-//
-// THE MODEL, in one line: limits remove games, wants only reorder them.
-//
-//   constraintPreds   the limits. These are the only thing that drops a game.
-//   fitScore          how many answered wants a game satisfies. Never drops.
-//   weightFit/timeFit how close a survivor sits to the complexity and length
-//                     you asked for, as a penalty in notches, 0 being spot on.
-//   sortGames         fit first, then that closeness, then your chosen metric.
+//   constraintPreds   the limits. The only thing that removes games.
+//   fitScore          how many answered wants a game matches.
+//   weightFit/timeFit how far a game is from the complexity and length you
+//                     chose, in steps. 0 is an exact match.
+//   sortGames         by wants matched, then by those steps, then by the
+//                     chosen score.
 
 import { QUESTIONS, WEIGHT_BUCKETS } from './questions.js';
 import { questionPredicate } from './data.js';
 
 /* ---------------------------------------------------------------- time -- */
-// The caps the time limit offers, ascending. Shared by the chips and by
-// timeFit so the two cannot drift apart.
+// The time limits on offer, ascending. Used by both the chips and timeFit.
 export const TIME_CAPS = [15, 30, 45, 60, 90, 120, 180];
 
 /* ------------------------------------------------------------- choices -- */
@@ -44,13 +36,12 @@ export const bucketFor = (key) => WEIGHT_BUCKETS.find((b) => b.key === key) || W
 export const RATED_BUCKETS = WEIGHT_BUCKETS.filter((b) => b.key !== 'any');
 const bandOf = (g) => RATED_BUCKETS.findIndex((b) => g.weight >= b.lo && g.weight < b.hi);
 
-// An unrated weight still passes the ceiling, but ranks below every game we can
-// actually place, since we cannot claim it is the complexity you asked for.
-// Worse than the largest real band distance.
+// A game with no weight passes the limit but sorts below every game that has
+// one. This has to be more than the largest real distance.
 export const UNRATED_WEIGHT_PENALTY = -RATED_BUCKETS.length;
 
-// Same rule for an unknown length. Worst real distance is TIME_CAPS.length - 1,
-// so this is always worse.
+// The same for a game with no length. The largest real distance is
+// TIME_CAPS.length - 1.
 export const UNKNOWN_TIME_PENALTY = -TIME_CAPS.length;
 
 /* --------------------------------------------------------- player fit -- */
@@ -76,7 +67,7 @@ export function isRecAt(g, n) {
   return n >= 8 ? g.recPlayers.some((c) => c >= 8) : g.recPlayers.includes(n);
 }
 
-// Only used to tint the shortlist tag. Ordering comes from the sort section.
+// Only used to colour the tag in the shortlist. It does not affect the order.
 export function fitTier(g, c) {
   if (!c.players || c.playerFit === 'supported') return 0;
   const best = isBestAt(g, c.players);
@@ -86,41 +77,27 @@ export function fitTier(g, c) {
 }
 
 /* ---------------------------------------------------------------- age -- */
-// Age is the one limit where "BGG does not know" must not mean "yes".
+// A game with no minimum age fails an age limit. This is the only limit where
+// missing data removes a game.
 //
-// Everywhere else, missing data passing is generosity toward the user's own
-// flexibility: weight and time ask what YOU are willing to spend, so letting an
-// unplaceable game through and sinking it in the ranking costs nothing worse
-// than a game that turns out heavier or longer than you fancied, and the card
-// shows you the numbers either way.
-//
-// This question asks about someone else at the table. Passing an unknown here
-// is not generosity, it is a claim about a child's game that we have no basis
-// for, and the card cannot show a reassuring number because there is none.
-// Applied to this shelf the old rule was not a near miss: asking for 6+ left
-// seven games, every one of them missing its age, and the answer it named was a
-// Netrunner fan expansion.
-//
-// So an unknown age fails an age limit. Nothing else changes: with no age
-// chosen this is never consulted, and the other limits keep passing their
-// unknowns exactly as before.
+// For weight and time, a wrong guess means a game that is longer or heavier
+// than you wanted. Here it could mean a game that does not suit a child. When
+// unknown ages were allowed, asking for 6+ on this shelf left seven games, all
+// with no age, and the top one was a Netrunner fan expansion.
 export const fitsAge = (g, minAge) => Boolean(g.minAge) && g.minAge <= minAge;
 
 /* ------------------------------------------------------------- limits -- */
-// The only thing that removes a game. `skip` excludes one limit so its chips
-// can each show their own count.
+// Only this removes games. `skip` leaves out one limit, so its chips can show
+// their own counts.
 export function constraintPreds(c, skip = null) {
   const preds = [];
   const bk = bucketFor(c.wKey);
   if (c.players && skip !== 'players') preds.push((g) => fitsPlayers(g, c.players, c.playerFit));
-  // Missing metadata passes on the axes that describe YOUR tolerance: an
-  // unrated weight and an unknown length both survive and are sunk in the
-  // ranking instead. Age is the exception, for the reason given above it.
+  // A missing weight or length passes and is sorted lower instead. A missing
+  // age does not pass; see above.
   //
-  // Weight is a CEILING, not a band. The question asks how much brain you are
-  // willing to spend, so anything heavier is out while anything lighter is
-  // still perfectly playable. Preferring the weight you actually asked for is
-  // handled by weightFit in the ranking, not by throwing lighter games away.
+  // Weight is a maximum, so lighter games stay. weightFit puts the ones closest
+  // to your choice first.
   if (skip !== 'weight' && bk.hi < 99) {
     preds.push((g) => !g.weight || g.weight < bk.hi);
   }
@@ -135,9 +112,8 @@ export function constraintPreds(c, skip = null) {
 }
 
 /* ----------------------------------------------------------- want fit -- */
-// How many of the answered wants this game satisfies. Each answered question is
-// worth one point regardless of how many options are ticked inside it, so a
-// 10-option theme question cannot outweigh the single-choice mood question.
+// How many of the answered wants this game matches. Each question is worth one
+// point, however many options are chosen in it.
 export function fitScore(g, answers) {
   let score = 0;
   for (const q of QUESTIONS) {
@@ -175,17 +151,12 @@ export function fitReasons(g, answers) {
 }
 
 /* ---------------------------------------------------------- limit fit -- */
-// Complexity and time are both ceilings: they ask what you are WILLING to
-// spend, so lighter and shorter games survive the filter. These score how close
-// a survivor sits to what you actually asked for, in notches, where 0 is spot
-// on and every step below costs one. Missing data survives the filter but takes
-// a single notch, since we cannot confirm it is what you wanted and it should
-// not outrank something we can confirm.
+// How far a game is from the complexity and length you chose, in steps. 0 is an
+// exact match and each step costs one. Lighter and shorter games pass the
+// limits, so this is what sorts them. Games with missing data go below every
+// game that has it.
 
-// -Math.abs(0) is negative zero, which would make a spot-on match return -0
-// while this file promises 0. Nothing downstream can tell the difference, since
-// the only use is subtraction, but a function should not contradict its own
-// documentation.
+// -Math.abs(0) is -0. Return a plain 0 instead.
 const notches = (d) => (d === 0 ? 0 : -Math.abs(d));
 
 export function weightFit(g, key) {
@@ -197,9 +168,8 @@ export function weightFit(g, key) {
   return band < 0 ? UNRATED_WEIGHT_PENALTY : notches(target - band);
 }
 
-// A game's rung is the shortest offered cap it still fits inside, so a 50 minute
-// game and a 60 minute one share the "60" rung and both read as a good use of an
-// hour, while a 15 minute filler sits three rungs down.
+// A game's step is the shortest time limit it fits. 50 and 60 minute games are
+// both on the "60" step, and a 15 minute game is three steps below it.
 export function timeFit(g, cap) {
   if (!cap) return 0;
   const target = TIME_CAPS.indexOf(cap);
@@ -210,8 +180,7 @@ export function timeFit(g, cap) {
   return rung < 0 ? UNKNOWN_TIME_PENALTY : notches(target - rung);
 }
 
-// Summed rather than tiered: both measure the same thing in the same unit, and
-// neither is obviously more important than the other.
+// Added together, because both are in steps and neither matters more.
 export const limitFit = (g, c) => weightFit(g, c.wKey) + timeFit(g, c.maxTime);
 
 export function anyFilters(answers, c) {
@@ -225,15 +194,13 @@ export function anyFilters(answers, c) {
 // Exported: the sort tag in app.js shows this number as well as sorting by it.
 export const playsThisMonth = (g) => g.playsThisMonth || 0;
 
-// Best fit first, then the metric chosen in the sort section settles the order
-// among games that fit equally well.
+// By wants matched. The chosen score is used among games that match equally.
 export function sortGames(games, { answers, constraints, sortBy }) {
   return games.slice().sort((a, b) => {
     const fit = fitScore(b, answers) - fitScore(a, answers);
     if (fit) return fit;
-    // Then closeness to the complexity and length you asked for, so a medium
-    // two hour night surfaces medium two hour games ahead of the light fillers
-    // those ceilings also allow.
+    // Then by how close the complexity and length are to what you chose, so a
+    // medium two hour game comes before a short, light one.
     const lim = limitFit(b, constraints) - limitFit(a, constraints);
     if (lim) return lim;
     if (sortBy === 'plays') {
@@ -247,21 +214,14 @@ export function sortGames(games, { answers, constraints, sortBy }) {
     }
     const byRating = (b.rating || 0) - (a.rating || 0);
     if (byRating) return byRating;
-    // Explicit last tier, and today it changes nothing: the fetcher rounds
-    // rating to one decimal, so 128 of 137 games share a rating with something,
-    // and it also writes games.json in ascending rank order. A stable sort was
-    // therefore already falling through to rank via input order. That was
-    // invisible, untested, and would have silently reshuffled the shortlist the
-    // day anyone changed how the file is written. Verified behaviour preserving
-    // across all 105 scenarios (3 sort modes x 35 single wants).
+    // Then by BGG rank. Ratings are rounded to one decimal, so most games tie
+    // on rating. Without this, ties depend on the order games.json happens to
+    // be in.
     const ra = a.rank > 0 ? a.rank : Infinity;
     const rb = b.rank > 0 ? b.rank : Infinity;
     if (ra !== rb) return ra - rb;
-    // Rank alone still left 40 of those 105 scenarios decided by input order,
-    // because every unranked game ties with every other at Infinity. Id closes
-    // it: the order is now fully determined by the rules stated here and by
-    // nothing else. It reorders only the tail among unranked games and changes
-    // no verdict at all (0 of 105).
+    // Then by id, because unranked games all tie on rank. This makes the order
+    // fully independent of the file.
     return a.id - b.id;
   });
 }
