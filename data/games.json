@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T06:01:07.184Z",
+  "generatedAt": "2026-12-28T15:23:09.460Z",
   "site": {
     "repoUrl": "https://github.com/zntznt/gameknight",
     "appUrl": "https://zntznt.com/gameknight"
@@ -73,8 +73,8 @@
         2,
         3
       ],
-      "pollVotes": 2473,
-      "playsThisMonth": 4984,
+      "pollVotes": 2475,
+      "playsThisMonth": 6388,
       "owners": [
         "zntznt"
       ]
@@ -127,7 +127,7 @@
         6
       ],
       "pollVotes": 561,
-      "playsThisMonth": 1500,
+      "playsThisMonth": 1999,
       "owners": [
         "diego"
       ]
@@ -188,7 +188,7 @@
         4
       ],
       "pollVotes": 1657,
-      "playsThisMonth": 439,
+      "playsThisMonth": 541,
       "owners": [
         "diego"
       ]
@@ -249,7 +249,7 @@
         6
       ],
       "pollVotes": 703,
-      "playsThisMonth": 365,
+      "playsThisMonth": 487,
       "owners": [
         "diego"
       ]
@@ -298,8 +298,8 @@
         3,
         4
       ],
-      "pollVotes": 2254,
-      "playsThisMonth": 1938,
+      "pollVotes": 2258,
+      "playsThisMonth": 2594,
       "owners": [
         "zntznt"
       ]
@@ -361,7 +361,7 @@
         4
       ],
       "pollVotes": 892,
-      "playsThisMonth": 546,
+      "playsThisMonth": 716,
       "owners": [
         "zntznt"
       ]
@@ -415,8 +415,8 @@
         4,
         5
       ],
-      "pollVotes": 884,
-      "playsThisMonth": 258,
+      "pollVotes": 885,
+      "playsThisMonth": 322,
       "owners": [
         "diego"
       ]
@@ -470,7 +470,7 @@
         4
       ],
       "pollVotes": 697,
-      "playsThisMonth": 497,
+      "playsThisMonth": 631,
       "owners": [
         "diego"
       ]
@@ -525,8 +525,8 @@
         4,
         5
       ],
-      "pollVotes": 1710,
-      "playsThisMonth": 788,
+      "pollVotes": 1713,
+      "playsThisMonth": 988,
       "owners": [
         "zntznt"
       ]
@@ -577,8 +577,8 @@
         3,
         4
       ],
-      "pollVotes": 1185,
-      "playsThisMonth": 1949,
+      "pollVotes": 1187,
+      "playsThisMonth": 2570,
       "owners": [
         "zntznt"
       ]
@@ -623,8 +623,8 @@
         3,
         4
       ],
-      "pollVotes": 355,
-      "playsThisMonth": 380,
+      "pollVotes": 356,
+      "playsThisMonth": 502,
       "owners": [
         "zntznt"
       ]
@@ -676,8 +676,8 @@
         3,
         4
       ],
-      "pollVotes": 1472,
-      "playsThisMonth": 1071,
+      "pollVotes": 1475,
+      "playsThisMonth": 1398,
       "owners": [
         "diego",
         "zntznt"
@@ -727,7 +727,7 @@
         5
       ],
       "pollVotes": 1106,
-      "playsThisMonth": 187,
+      "playsThisMonth": 280,
       "owners": [
         "diego"
       ]
@@ -745,7 +745,7 @@
       "minAge": 10,
       "weight": 2.8,
       "rating": 8,
-      "rank": 48,
+      "rank": 50,
       "cooperative": false,
       "categories": [
         "Animals",
@@ -775,8 +775,8 @@
         3,
         4
       ],
-      "pollVotes": 1163,
-      "playsThisMonth": 880,
+      "pollVotes": 1164,
+      "playsThisMonth": 1283,
       "owners": [
         "zntznt"
       ]
@@ -830,7 +830,7 @@
         5
       ],
       "pollVotes": 641,
-      "playsThisMonth": 361,
+      "playsThisMonth": 444,
       "owners": [
         "zntznt"
       ]
@@ -878,7 +878,7 @@
         3
       ],
       "pollVotes": 440,
-      "playsThisMonth": 183,
+      "playsThisMonth": 235,
       "owners": [
         "zntznt"
       ]
@@ -920,7 +920,7 @@
         2
       ],
       "pollVotes": 425,
-      "playsThisMonth": 295,
+      "playsThisMonth": 356,
       "owners": [
         "zntznt"
       ]
@@ -961,7 +961,7 @@
         1
       ],
       "pollVotes": 174,
-      "playsThisMonth": 660,
+      "playsThisMonth": 928,
       "owners": [
         "diego"
       ]
@@ -1006,7 +1006,7 @@
         5
       ],
       "pollVotes": 827,
-      "playsThisMonth": 519,
+      "playsThisMonth": 707,
       "owners": [
         "diego"
       ]
@@ -1048,8 +1048,8 @@
         4,
         5
       ],
-      "pollVotes": 727,
-      "playsThisMonth": 597,
+      "pollVotes": 728,
+      "playsThisMonth": 783,
       "owners": [
         "diego"
       ]
@@ -1067,7 +1067,7 @@
       "minAge": 10,
       "weight": 1.9,
       "rating": 7.7,
-      "rank": 120,
+      "rank": 119,
       "cooperative": false,
       "categories": [
         "Adventure",
@@ -1097,8 +1097,8 @@
         3,
         4
       ],
-      "pollVotes": 583,
-      "playsThisMonth": 660,
+      "pollVotes": 585,
+      "playsThisMonth": 918,
       "owners": [
         "diego"
       ]
@@ -1116,7 +1116,7 @@
       "minAge": 13,
       "weight": 3.7,
       "rating": 8.3,
-      "rank": 164,
+      "rank": 166,
       "cooperative": true,
       "categories": [
         "Adventure",
@@ -1146,7 +1146,7 @@
         4
       ],
       "pollVotes": 275,
-      "playsThisMonth": 199,
+      "playsThisMonth": 250,
       "owners": [
         "diego"
       ]
@@ -1164,7 +1164,7 @@
       "minAge": 12,
       "weight": 3.2,
       "rating": 7.9,
-      "rank": 175,
+      "rank": 176,
       "cooperative": false,
       "categories": [
         "Ancient",
@@ -1185,7 +1185,7 @@
         3
       ],
       "pollVotes": 391,
-      "playsThisMonth": 308,
+      "playsThisMonth": 417,
       "owners": [
         "zntznt"
       ]
@@ -1235,57 +1235,10 @@
         3,
         4
       ],
-      "pollVotes": 2216,
-      "playsThisMonth": 561,
+      "pollVotes": 2217,
+      "playsThisMonth": 808,
       "owners": [
         "diego",
-        "zntznt"
-      ]
-    },
-    {
-      "id": 266524,
-      "name": "Parks",
-      "year": 2019,
-      "thumbnail": "https://cf.geekdo-images.com/mF2cSNRk2O6HtE45Sl9TcA__small/img/K2AgL-KE_CTcvwahWd7zlt9YR0U=/fit-in/200x150/filters:strip_icc()/pic4852372.jpg",
-      "minPlayers": 1,
-      "maxPlayers": 5,
-      "minTime": 30,
-      "maxTime": 60,
-      "playTime": 60,
-      "minAge": 10,
-      "weight": 2.1,
-      "rating": 7.6,
-      "rank": 185,
-      "cooperative": false,
-      "categories": [
-        "Animals",
-        "Economic",
-        "Environmental",
-        "Travel"
-      ],
-      "mechanics": [
-        "Contracts",
-        "End Game Bonuses",
-        "Events",
-        "Modular Board",
-        "Solo / Solitaire Game",
-        "Track Movement",
-        "Turn Order: Claim Action",
-        "Variable Set-up",
-        "Worker Placement"
-      ],
-      "bestPlayers": [
-        3
-      ],
-      "recPlayers": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "pollVotes": 548,
-      "playsThisMonth": 258,
-      "owners": [
         "zntznt"
       ]
     },
@@ -1300,9 +1253,9 @@
       "maxTime": 180,
       "playTime": 180,
       "minAge": 14,
-      "weight": 3.8,
+      "weight": 3.7,
       "rating": 8.6,
-      "rank": 187,
+      "rank": 185,
       "cooperative": true,
       "categories": [
         "Exploration",
@@ -1333,10 +1286,57 @@
         4,
         5
       ],
-      "pollVotes": 122,
-      "playsThisMonth": 485,
+      "pollVotes": 124,
+      "playsThisMonth": 636,
       "owners": [
         "diego"
+      ]
+    },
+    {
+      "id": 266524,
+      "name": "Parks",
+      "year": 2019,
+      "thumbnail": "https://cf.geekdo-images.com/mF2cSNRk2O6HtE45Sl9TcA__small/img/K2AgL-KE_CTcvwahWd7zlt9YR0U=/fit-in/200x150/filters:strip_icc()/pic4852372.jpg",
+      "minPlayers": 1,
+      "maxPlayers": 5,
+      "minTime": 30,
+      "maxTime": 60,
+      "playTime": 60,
+      "minAge": 10,
+      "weight": 2.1,
+      "rating": 7.6,
+      "rank": 186,
+      "cooperative": false,
+      "categories": [
+        "Animals",
+        "Economic",
+        "Environmental",
+        "Travel"
+      ],
+      "mechanics": [
+        "Contracts",
+        "End Game Bonuses",
+        "Events",
+        "Modular Board",
+        "Solo / Solitaire Game",
+        "Track Movement",
+        "Turn Order: Claim Action",
+        "Variable Set-up",
+        "Worker Placement"
+      ],
+      "bestPlayers": [
+        3
+      ],
+      "recPlayers": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "pollVotes": 548,
+      "playsThisMonth": 342,
+      "owners": [
+        "zntznt"
       ]
     },
     {
@@ -1378,7 +1378,7 @@
         5
       ],
       "pollVotes": 421,
-      "playsThisMonth": 216,
+      "playsThisMonth": 292,
       "owners": [
         "gabo"
       ]
@@ -1424,7 +1424,7 @@
         4
       ],
       "pollVotes": 456,
-      "playsThisMonth": 24,
+      "playsThisMonth": 30,
       "owners": [
         "zntznt"
       ]
@@ -1467,8 +1467,8 @@
         4,
         5
       ],
-      "pollVotes": 2833,
-      "playsThisMonth": 2077,
+      "pollVotes": 2835,
+      "playsThisMonth": 3033,
       "owners": [
         "diego"
       ]
@@ -1486,7 +1486,7 @@
       "minAge": 14,
       "weight": 3.7,
       "rating": 7.5,
-      "rank": 243,
+      "rank": 244,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -1524,7 +1524,7 @@
         6
       ],
       "pollVotes": 1081,
-      "playsThisMonth": 62,
+      "playsThisMonth": 77,
       "owners": [
         "zntznt"
       ]
@@ -1569,7 +1569,7 @@
         5
       ],
       "pollVotes": 312,
-      "playsThisMonth": 130,
+      "playsThisMonth": 181,
       "owners": [
         "gabo"
       ]
@@ -1587,7 +1587,7 @@
       "minAge": 13,
       "weight": 3,
       "rating": 7.4,
-      "rank": 259,
+      "rank": 260,
       "cooperative": true,
       "categories": [
         "Bluffing",
@@ -1621,7 +1621,7 @@
         5
       ],
       "pollVotes": 771,
-      "playsThisMonth": 67,
+      "playsThisMonth": 92,
       "owners": [
         "diego"
       ]
@@ -1639,7 +1639,7 @@
       "minAge": 8,
       "weight": 1.8,
       "rating": 7.4,
-      "rank": 264,
+      "rank": 265,
       "cooperative": false,
       "categories": [
         "Trains"
@@ -1664,7 +1664,7 @@
         5
       ],
       "pollVotes": 1228,
-      "playsThisMonth": 1446,
+      "playsThisMonth": 1998,
       "owners": [
         "diego"
       ]
@@ -1708,7 +1708,7 @@
         1
       ],
       "pollVotes": 253,
-      "playsThisMonth": 245,
+      "playsThisMonth": 303,
       "owners": [
         "zntznt"
       ]
@@ -1726,7 +1726,7 @@
       "minAge": 10,
       "weight": 2,
       "rating": 7.6,
-      "rank": 278,
+      "rank": 279,
       "cooperative": false,
       "categories": [
         "City Building"
@@ -1749,7 +1749,7 @@
         4
       ],
       "pollVotes": 227,
-      "playsThisMonth": 437,
+      "playsThisMonth": 603,
       "owners": [
         "diego"
       ]
@@ -1795,7 +1795,7 @@
         4
       ],
       "pollVotes": 399,
-      "playsThisMonth": 495,
+      "playsThisMonth": 654,
       "owners": [
         "zntznt"
       ]
@@ -1842,7 +1842,7 @@
         8
       ],
       "pollVotes": 401,
-      "playsThisMonth": 475,
+      "playsThisMonth": 817,
       "owners": [
         "diego"
       ]
@@ -1860,7 +1860,7 @@
       "minAge": 14,
       "weight": 3.6,
       "rating": 8.4,
-      "rank": 302,
+      "rank": 303,
       "cooperative": true,
       "categories": [
         "Adventure",
@@ -1890,7 +1890,7 @@
         3
       ],
       "pollVotes": 119,
-      "playsThisMonth": 280,
+      "playsThisMonth": 361,
       "owners": [
         "zntznt"
       ]
@@ -1908,7 +1908,7 @@
       "minAge": 14,
       "weight": 1.6,
       "rating": 7.4,
-      "rank": 306,
+      "rank": 307,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -1944,7 +1944,7 @@
         12
       ],
       "pollVotes": 325,
-      "playsThisMonth": 161,
+      "playsThisMonth": 248,
       "owners": [
         "diego"
       ]
@@ -1991,7 +1991,7 @@
         5
       ],
       "pollVotes": 215,
-      "playsThisMonth": 91,
+      "playsThisMonth": 119,
       "owners": [
         "zntznt"
       ]
@@ -2037,7 +2037,7 @@
         2
       ],
       "pollVotes": 455,
-      "playsThisMonth": 227,
+      "playsThisMonth": 296,
       "owners": [
         "zntznt"
       ]
@@ -2077,7 +2077,7 @@
         1
       ],
       "pollVotes": 113,
-      "playsThisMonth": 215,
+      "playsThisMonth": 259,
       "owners": [
         "zntznt"
       ]
@@ -2125,7 +2125,7 @@
         3
       ],
       "pollVotes": 324,
-      "playsThisMonth": 226,
+      "playsThisMonth": 299,
       "owners": [
         "diego"
       ]
@@ -2143,7 +2143,7 @@
       "minAge": 14,
       "weight": 2.2,
       "rating": 7.6,
-      "rank": 382,
+      "rank": 381,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -2166,8 +2166,8 @@
         4,
         5
       ],
-      "pollVotes": 169,
-      "playsThisMonth": 1183,
+      "pollVotes": 170,
+      "playsThisMonth": 1626,
       "owners": [
         "diego"
       ]
@@ -2185,7 +2185,7 @@
       "minAge": 14,
       "weight": 3.3,
       "rating": 7.4,
-      "rank": 419,
+      "rank": 420,
       "cooperative": false,
       "categories": [
         "Adventure",
@@ -2216,7 +2216,7 @@
         5
       ],
       "pollVotes": 282,
-      "playsThisMonth": 25,
+      "playsThisMonth": 31,
       "owners": [
         "diego"
       ]
@@ -2264,7 +2264,7 @@
         4
       ],
       "pollVotes": 399,
-      "playsThisMonth": 83,
+      "playsThisMonth": 101,
       "owners": [
         "zntznt"
       ]
@@ -2282,7 +2282,7 @@
       "minAge": 14,
       "weight": 1.9,
       "rating": 7.6,
-      "rank": 432,
+      "rank": 431,
       "cooperative": false,
       "categories": [
         "Adventure",
@@ -2309,7 +2309,7 @@
         3
       ],
       "pollVotes": 242,
-      "playsThisMonth": 76,
+      "playsThisMonth": 92,
       "owners": [
         "zntznt"
       ]
@@ -2350,9 +2350,52 @@
         4
       ],
       "pollVotes": 265,
-      "playsThisMonth": 263,
+      "playsThisMonth": 355,
       "owners": [
         "diego"
+      ]
+    },
+    {
+      "id": 318182,
+      "name": "Imperium: Legends",
+      "year": 2021,
+      "thumbnail": "https://cf.geekdo-images.com/-6AnQ0BuCM8u1lqAwTe8Rw__small/img/da5eYCvhYSmPb03hEhNwxR8-s6g=/fit-in/200x150/filters:strip_icc()/pic5623567.jpg",
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "minTime": 40,
+      "maxTime": 160,
+      "playTime": 160,
+      "minAge": 14,
+      "weight": 3.8,
+      "rating": 7.8,
+      "rank": 454,
+      "cooperative": false,
+      "categories": [
+        "Card Game",
+        "Civilization"
+      ],
+      "mechanics": [
+        "Deck, Bag, and Pool Building",
+        "End Game Bonuses",
+        "Hand Management",
+        "Move Through Deck",
+        "Open Drafting",
+        "Solo / Solitaire Game",
+        "Variable Player Powers",
+        "Variable Set-up"
+      ],
+      "bestPlayers": [
+        1,
+        2
+      ],
+      "recPlayers": [
+        1,
+        2
+      ],
+      "pollVotes": 185,
+      "playsThisMonth": 77,
+      "owners": [
+        "zntznt"
       ]
     },
     {
@@ -2368,7 +2411,7 @@
       "minAge": 14,
       "weight": 2.6,
       "rating": 7.3,
-      "rank": 454,
+      "rank": 455,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -2394,53 +2437,10 @@
         5,
         6
       ],
-      "pollVotes": 469,
-      "playsThisMonth": 32,
+      "pollVotes": 470,
+      "playsThisMonth": 44,
       "owners": [
         "diego"
-      ]
-    },
-    {
-      "id": 318182,
-      "name": "Imperium: Legends",
-      "year": 2021,
-      "thumbnail": "https://cf.geekdo-images.com/-6AnQ0BuCM8u1lqAwTe8Rw__small/img/da5eYCvhYSmPb03hEhNwxR8-s6g=/fit-in/200x150/filters:strip_icc()/pic5623567.jpg",
-      "minPlayers": 1,
-      "maxPlayers": 4,
-      "minTime": 40,
-      "maxTime": 160,
-      "playTime": 160,
-      "minAge": 14,
-      "weight": 3.8,
-      "rating": 7.8,
-      "rank": 455,
-      "cooperative": false,
-      "categories": [
-        "Card Game",
-        "Civilization"
-      ],
-      "mechanics": [
-        "Deck, Bag, and Pool Building",
-        "End Game Bonuses",
-        "Hand Management",
-        "Move Through Deck",
-        "Open Drafting",
-        "Solo / Solitaire Game",
-        "Variable Player Powers",
-        "Variable Set-up"
-      ],
-      "bestPlayers": [
-        1,
-        2
-      ],
-      "recPlayers": [
-        1,
-        2
-      ],
-      "pollVotes": 185,
-      "playsThisMonth": 58,
-      "owners": [
-        "zntznt"
       ]
     },
     {
@@ -2489,7 +2489,7 @@
         10
       ],
       "pollVotes": 519,
-      "playsThisMonth": 92,
+      "playsThisMonth": 135,
       "owners": [
         "diego"
       ]
@@ -2532,7 +2532,7 @@
         4
       ],
       "pollVotes": 180,
-      "playsThisMonth": 128,
+      "playsThisMonth": 160,
       "owners": [
         "zntznt"
       ]
@@ -2578,8 +2578,8 @@
         5,
         6
       ],
-      "pollVotes": 1130,
-      "playsThisMonth": 668,
+      "pollVotes": 1131,
+      "playsThisMonth": 967,
       "owners": [
         "diego"
       ]
@@ -2626,8 +2626,8 @@
         5,
         6
       ],
-      "pollVotes": 204,
-      "playsThisMonth": 185,
+      "pollVotes": 205,
+      "playsThisMonth": 243,
       "owners": [
         "gabo"
       ]
@@ -2670,7 +2670,7 @@
         5
       ],
       "pollVotes": 677,
-      "playsThisMonth": 586,
+      "playsThisMonth": 777,
       "owners": [
         "zntznt"
       ]
@@ -2720,7 +2720,7 @@
         5
       ],
       "pollVotes": 292,
-      "playsThisMonth": 102,
+      "playsThisMonth": 138,
       "owners": [
         "diego"
       ]
@@ -2738,7 +2738,7 @@
       "minAge": 10,
       "weight": 2.3,
       "rating": 7.1,
-      "rank": 624,
+      "rank": 625,
       "cooperative": false,
       "categories": [
         "Economic",
@@ -2768,8 +2768,8 @@
         3,
         4
       ],
-      "pollVotes": 2227,
-      "playsThisMonth": 1254,
+      "pollVotes": 2230,
+      "playsThisMonth": 1973,
       "owners": [
         "diego"
       ]
@@ -2787,7 +2787,7 @@
       "minAge": 13,
       "weight": 2.2,
       "rating": 7.6,
-      "rank": 647,
+      "rank": 646,
       "cooperative": true,
       "categories": [
         "Fighting",
@@ -2813,7 +2813,7 @@
         4
       ],
       "pollVotes": 143,
-      "playsThisMonth": 540,
+      "playsThisMonth": 633,
       "owners": [
         "diego",
         "zntznt"
@@ -2853,8 +2853,8 @@
         3,
         4
       ],
-      "pollVotes": 218,
-      "playsThisMonth": 47,
+      "pollVotes": 219,
+      "playsThisMonth": 63,
       "owners": [
         "zntznt"
       ]
@@ -2872,7 +2872,7 @@
       "minAge": 13,
       "weight": 1.4,
       "rating": 7,
-      "rank": 731,
+      "rank": 732,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -2898,8 +2898,8 @@
         5,
         6
       ],
-      "pollVotes": 669,
-      "playsThisMonth": 456,
+      "pollVotes": 670,
+      "playsThisMonth": 647,
       "owners": [
         "diego",
         "zntznt"
@@ -2918,7 +2918,7 @@
       "minAge": 14,
       "weight": 4,
       "rating": 8.5,
-      "rank": 741,
+      "rank": 737,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -2942,8 +2942,8 @@
         2,
         3
       ],
-      "pollVotes": 111,
-      "playsThisMonth": 148,
+      "pollVotes": 113,
+      "playsThisMonth": 187,
       "owners": [
         "zntznt"
       ]
@@ -2961,7 +2961,7 @@
       "minAge": 10,
       "weight": 2.6,
       "rating": 7.8,
-      "rank": 751,
+      "rank": 750,
       "cooperative": true,
       "categories": [
         "Adventure",
@@ -2994,7 +2994,7 @@
         4
       ],
       "pollVotes": 94,
-      "playsThisMonth": 247,
+      "playsThisMonth": 298,
       "owners": [
         "diego"
       ]
@@ -3012,7 +3012,7 @@
       "minAge": 14,
       "weight": 3.1,
       "rating": 7.7,
-      "rank": 784,
+      "rank": 783,
       "cooperative": true,
       "categories": [
         "Adventure",
@@ -3045,7 +3045,7 @@
         3
       ],
       "pollVotes": 131,
-      "playsThisMonth": 50,
+      "playsThisMonth": 61,
       "owners": [
         "diego"
       ]
@@ -3092,7 +3092,7 @@
         6
       ],
       "pollVotes": 596,
-      "playsThisMonth": 95,
+      "playsThisMonth": 126,
       "owners": [
         "diego"
       ]
@@ -3110,7 +3110,7 @@
       "minAge": 14,
       "weight": 3.2,
       "rating": 7.4,
-      "rank": 796,
+      "rank": 797,
       "cooperative": false,
       "categories": [
         "Science Fiction"
@@ -3133,7 +3133,7 @@
         6
       ],
       "pollVotes": 121,
-      "playsThisMonth": 54,
+      "playsThisMonth": 56,
       "owners": [
         "zntznt"
       ]
@@ -3151,7 +3151,7 @@
       "minAge": 13,
       "weight": 2.3,
       "rating": 7,
-      "rank": 813,
+      "rank": 811,
       "cooperative": true,
       "categories": [
         "Adventure",
@@ -3181,7 +3181,7 @@
         4
       ],
       "pollVotes": 477,
-      "playsThisMonth": 74,
+      "playsThisMonth": 113,
       "owners": [
         "diego"
       ]
@@ -3199,7 +3199,7 @@
       "minAge": 10,
       "weight": 2.3,
       "rating": 6.9,
-      "rank": 843,
+      "rank": 847,
       "cooperative": false,
       "categories": [
         "Abstract Strategy",
@@ -3223,7 +3223,7 @@
         4
       ],
       "pollVotes": 312,
-      "playsThisMonth": 49,
+      "playsThisMonth": 65,
       "owners": [
         "zntznt"
       ]
@@ -3262,7 +3262,7 @@
         4
       ],
       "pollVotes": 230,
-      "playsThisMonth": 89,
+      "playsThisMonth": 109,
       "owners": [
         "gabo",
         "zntznt"
@@ -3305,7 +3305,7 @@
         5
       ],
       "pollVotes": 357,
-      "playsThisMonth": 152,
+      "playsThisMonth": 216,
       "owners": [
         "diego"
       ]
@@ -3323,7 +3323,7 @@
       "minAge": 10,
       "weight": 1.3,
       "rating": 7.1,
-      "rank": 889,
+      "rank": 887,
       "cooperative": false,
       "categories": [
         "Animals",
@@ -3349,7 +3349,7 @@
         4
       ],
       "pollVotes": 147,
-      "playsThisMonth": 671,
+      "playsThisMonth": 958,
       "owners": [
         "gabo"
       ]
@@ -3367,7 +3367,7 @@
       "minAge": 13,
       "weight": 2.8,
       "rating": 7.4,
-      "rank": 909,
+      "rank": 913,
       "cooperative": true,
       "categories": [
         "Animals",
@@ -3393,8 +3393,8 @@
         2,
         3
       ],
-      "pollVotes": 142,
-      "playsThisMonth": 74,
+      "pollVotes": 143,
+      "playsThisMonth": 114,
       "owners": [
         "zntznt"
       ]
@@ -3412,7 +3412,7 @@
       "minAge": 14,
       "weight": 3,
       "rating": 7.4,
-      "rank": 959,
+      "rank": 958,
       "cooperative": false,
       "categories": [
         "Deduction",
@@ -3440,7 +3440,7 @@
         4
       ],
       "pollVotes": 119,
-      "playsThisMonth": 89,
+      "playsThisMonth": 111,
       "owners": [
         "diego"
       ]
@@ -3458,7 +3458,7 @@
       "minAge": 8,
       "weight": 1.3,
       "rating": 7.3,
-      "rank": 972,
+      "rank": 970,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -3478,7 +3478,7 @@
         5
       ],
       "pollVotes": 114,
-      "playsThisMonth": 549,
+      "playsThisMonth": 770,
       "owners": [
         "diego"
       ]
@@ -3496,7 +3496,7 @@
       "minAge": 10,
       "weight": 2.3,
       "rating": 7.1,
-      "rank": 987,
+      "rank": 989,
       "cooperative": false,
       "categories": [
         "Dice",
@@ -3524,7 +3524,7 @@
         4
       ],
       "pollVotes": 97,
-      "playsThisMonth": 93,
+      "playsThisMonth": 119,
       "owners": [
         "zntznt"
       ]
@@ -3542,7 +3542,7 @@
       "minAge": 10,
       "weight": 2.5,
       "rating": 7.1,
-      "rank": 1001,
+      "rank": 1006,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -3567,7 +3567,7 @@
         4
       ],
       "pollVotes": 101,
-      "playsThisMonth": 29,
+      "playsThisMonth": 36,
       "owners": [
         "diego"
       ]
@@ -3585,7 +3585,7 @@
       "minAge": 13,
       "weight": 3.9,
       "rating": 8.4,
-      "rank": 1035,
+      "rank": 1029,
       "cooperative": false,
       "categories": [
         "City Building",
@@ -3608,8 +3608,8 @@
         1,
         2
       ],
-      "pollVotes": 85,
-      "playsThisMonth": 140,
+      "pollVotes": 86,
+      "playsThisMonth": 159,
       "owners": [
         "zntznt"
       ]
@@ -3656,7 +3656,7 @@
         6
       ],
       "pollVotes": 182,
-      "playsThisMonth": 24,
+      "playsThisMonth": 40,
       "owners": [
         "diego"
       ]
@@ -3706,7 +3706,7 @@
         4
       ],
       "pollVotes": 578,
-      "playsThisMonth": 180,
+      "playsThisMonth": 266,
       "owners": [
         "diego"
       ]
@@ -3749,7 +3749,7 @@
         4
       ],
       "pollVotes": 96,
-      "playsThisMonth": 32,
+      "playsThisMonth": 36,
       "owners": [
         "diego"
       ]
@@ -3787,7 +3787,7 @@
         1
       ],
       "pollVotes": 92,
-      "playsThisMonth": 102,
+      "playsThisMonth": 127,
       "owners": [
         "zntznt"
       ]
@@ -3805,7 +3805,7 @@
       "minAge": 14,
       "weight": 2.5,
       "rating": 8.1,
-      "rank": 1121,
+      "rank": 1120,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -3834,7 +3834,7 @@
         5
       ],
       "pollVotes": 47,
-      "playsThisMonth": 31,
+      "playsThisMonth": 35,
       "owners": [
         "zntznt"
       ]
@@ -3852,7 +3852,7 @@
       "minAge": 8,
       "weight": 2.8,
       "rating": 8.1,
-      "rank": 1137,
+      "rank": 1133,
       "cooperative": true,
       "categories": [
         "Card Game",
@@ -3876,7 +3876,7 @@
         5
       ],
       "pollVotes": 63,
-      "playsThisMonth": 113,
+      "playsThisMonth": 146,
       "owners": [
         "zntznt"
       ]
@@ -3894,7 +3894,7 @@
       "minAge": 8,
       "weight": 1.2,
       "rating": 6.7,
-      "rank": 1276,
+      "rank": 1277,
       "cooperative": false,
       "categories": [
         "Abstract Strategy",
@@ -3920,7 +3920,7 @@
         8
       ],
       "pollVotes": 322,
-      "playsThisMonth": 279,
+      "playsThisMonth": 424,
       "owners": [
         "diego"
       ]
@@ -3938,7 +3938,7 @@
       "minAge": 14,
       "weight": 3.7,
       "rating": 7.5,
-      "rank": 1323,
+      "rank": 1332,
       "cooperative": false,
       "categories": [
         "Animals",
@@ -3964,7 +3964,7 @@
         3
       ],
       "pollVotes": 104,
-      "playsThisMonth": 40,
+      "playsThisMonth": 49,
       "owners": [
         "diego"
       ]
@@ -3982,7 +3982,7 @@
       "minAge": 0,
       "weight": 3.5,
       "rating": 9.1,
-      "rank": 1336,
+      "rank": 1337,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -4007,7 +4007,7 @@
         2
       ],
       "pollVotes": 14,
-      "playsThisMonth": 111,
+      "playsThisMonth": 121,
       "owners": [
         "zntznt"
       ]
@@ -4025,7 +4025,7 @@
       "minAge": 8,
       "weight": 1.7,
       "rating": 6.7,
-      "rank": 1438,
+      "rank": 1441,
       "cooperative": true,
       "categories": [
         "Fantasy",
@@ -4053,7 +4053,7 @@
         6
       ],
       "pollVotes": 198,
-      "playsThisMonth": 69,
+      "playsThisMonth": 95,
       "owners": [
         "diego"
       ]
@@ -4091,8 +4091,8 @@
         3,
         4
       ],
-      "pollVotes": 69,
-      "playsThisMonth": 25,
+      "pollVotes": 70,
+      "playsThisMonth": 31,
       "owners": [
         "gabo"
       ]
@@ -4110,7 +4110,7 @@
       "minAge": 13,
       "weight": 3,
       "rating": 8,
-      "rank": 1577,
+      "rank": 1576,
       "cooperative": true,
       "categories": [
         "Adventure",
@@ -4147,7 +4147,7 @@
         3
       ],
       "pollVotes": 53,
-      "playsThisMonth": 39,
+      "playsThisMonth": 44,
       "owners": [
         "diego"
       ]
@@ -4165,7 +4165,7 @@
       "minAge": 14,
       "weight": 3.7,
       "rating": 8.4,
-      "rank": 1607,
+      "rank": 1603,
       "cooperative": true,
       "categories": [
         "Dice",
@@ -4193,8 +4193,8 @@
         3,
         4
       ],
-      "pollVotes": 74,
-      "playsThisMonth": 149,
+      "pollVotes": 75,
+      "playsThisMonth": 188,
       "owners": [
         "diego"
       ]
@@ -4212,7 +4212,7 @@
       "minAge": 14,
       "weight": 2.1,
       "rating": 7.1,
-      "rank": 1681,
+      "rank": 1682,
       "cooperative": true,
       "categories": [
         "Fantasy",
@@ -4236,8 +4236,8 @@
         4,
         5
       ],
-      "pollVotes": 64,
-      "playsThisMonth": 37,
+      "pollVotes": 65,
+      "playsThisMonth": 71,
       "owners": [
         "zntznt"
       ]
@@ -4255,7 +4255,7 @@
       "minAge": 12,
       "weight": 3.1,
       "rating": 7.5,
-      "rank": 1766,
+      "rank": 1767,
       "cooperative": false,
       "categories": [
         "Ancient",
@@ -4280,7 +4280,7 @@
         4
       ],
       "pollVotes": 82,
-      "playsThisMonth": 20,
+      "playsThisMonth": 25,
       "owners": [
         "zntznt"
       ]
@@ -4298,7 +4298,7 @@
       "minAge": 14,
       "weight": 2.2,
       "rating": 7.7,
-      "rank": 1969,
+      "rank": 1972,
       "cooperative": true,
       "categories": [
         "Adventure",
@@ -4324,7 +4324,7 @@
         7
       ],
       "pollVotes": 22,
-      "playsThisMonth": 5,
+      "playsThisMonth": 6,
       "owners": [
         "zntznt"
       ]
@@ -4342,7 +4342,7 @@
       "minAge": 10,
       "weight": 2.5,
       "rating": 7.8,
-      "rank": 2073,
+      "rank": 2076,
       "cooperative": true,
       "categories": [
         "Fantasy",
@@ -4364,7 +4364,7 @@
         4
       ],
       "pollVotes": 36,
-      "playsThisMonth": 45,
+      "playsThisMonth": 60,
       "owners": [
         "zntznt"
       ]
@@ -4427,7 +4427,7 @@
       "minAge": 12,
       "weight": 2.1,
       "rating": 8.1,
-      "rank": 2438,
+      "rank": 2436,
       "cooperative": false,
       "categories": [
         "Adventure",
@@ -4447,7 +4447,7 @@
         1
       ],
       "pollVotes": 29,
-      "playsThisMonth": 6,
+      "playsThisMonth": 11,
       "owners": [
         "zntznt"
       ]
@@ -4465,7 +4465,7 @@
       "minAge": 13,
       "weight": 1.6,
       "rating": 6.3,
-      "rank": 2536,
+      "rank": 2541,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -4488,7 +4488,7 @@
         4
       ],
       "pollVotes": 131,
-      "playsThisMonth": 13,
+      "playsThisMonth": 19,
       "owners": [
         "diego"
       ]
@@ -4506,7 +4506,7 @@
       "minAge": 14,
       "weight": 2.3,
       "rating": 7.6,
-      "rank": 2629,
+      "rank": 2631,
       "cooperative": true,
       "categories": [
         "Card Game",
@@ -4531,7 +4531,7 @@
         4
       ],
       "pollVotes": 19,
-      "playsThisMonth": 1,
+      "playsThisMonth": 2,
       "owners": [
         "gabo"
       ]
@@ -4549,7 +4549,7 @@
       "minAge": 13,
       "weight": 4.6,
       "rating": 9.1,
-      "rank": 2775,
+      "rank": 2773,
       "cooperative": false,
       "categories": [
         "Korean War",
@@ -4570,8 +4570,8 @@
       "recPlayers": [
         1
       ],
-      "pollVotes": 19,
-      "playsThisMonth": 39,
+      "pollVotes": 20,
+      "playsThisMonth": 47,
       "owners": [
         "zntznt"
       ]
@@ -4589,7 +4589,7 @@
       "minAge": 13,
       "weight": 1.8,
       "rating": 6.3,
-      "rank": 2847,
+      "rank": 2854,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -4611,7 +4611,7 @@
         4
       ],
       "pollVotes": 156,
-      "playsThisMonth": 23,
+      "playsThisMonth": 33,
       "owners": [
         "diego"
       ]
@@ -4629,7 +4629,7 @@
       "minAge": 12,
       "weight": 3.8,
       "rating": 8.3,
-      "rank": 2921,
+      "rank": 2923,
       "cooperative": false,
       "categories": [
         "Fighting",
@@ -4650,7 +4650,7 @@
         2
       ],
       "pollVotes": 13,
-      "playsThisMonth": 10,
+      "playsThisMonth": 12,
       "owners": [
         "zntznt"
       ]
@@ -4668,7 +4668,7 @@
       "minAge": 12,
       "weight": 2.2,
       "rating": 7.2,
-      "rank": 2965,
+      "rank": 2972,
       "cooperative": true,
       "categories": [
         "Fighting",
@@ -4693,7 +4693,7 @@
         4
       ],
       "pollVotes": 30,
-      "playsThisMonth": 8,
+      "playsThisMonth": 10,
       "owners": [
         "gabo"
       ]
@@ -4711,7 +4711,7 @@
       "minAge": 14,
       "weight": 2.7,
       "rating": 7.1,
-      "rank": 3068,
+      "rank": 3071,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -4735,7 +4735,7 @@
         5
       ],
       "pollVotes": 37,
-      "playsThisMonth": 3,
+      "playsThisMonth": 10,
       "owners": [
         "diego"
       ]
@@ -4753,7 +4753,7 @@
       "minAge": 12,
       "weight": 3.5,
       "rating": 7.6,
-      "rank": 3161,
+      "rank": 3166,
       "cooperative": false,
       "categories": [
         "Miniatures",
@@ -4775,7 +4775,7 @@
         4
       ],
       "pollVotes": 13,
-      "playsThisMonth": 10,
+      "playsThisMonth": 13,
       "owners": [
         "diego"
       ]
@@ -4793,7 +4793,7 @@
       "minAge": 15,
       "weight": 1.6,
       "rating": 6.5,
-      "rank": 3536,
+      "rank": 3542,
       "cooperative": false,
       "categories": [
         "Fantasy",
@@ -4835,7 +4835,7 @@
       "minAge": 14,
       "weight": 2.4,
       "rating": 7.4,
-      "rank": 3585,
+      "rank": 3586,
       "cooperative": true,
       "categories": [
         "Horror",
@@ -4857,7 +4857,7 @@
         4
       ],
       "pollVotes": 23,
-      "playsThisMonth": 3,
+      "playsThisMonth": 4,
       "owners": [
         "diego"
       ]
@@ -4875,7 +4875,7 @@
       "minAge": 14,
       "weight": 3,
       "rating": 7.5,
-      "rank": 3640,
+      "rank": 3646,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -4899,7 +4899,7 @@
         2
       ],
       "pollVotes": 12,
-      "playsThisMonth": 14,
+      "playsThisMonth": 18,
       "owners": [
         "diego"
       ]
@@ -4917,7 +4917,7 @@
       "minAge": 18,
       "weight": 3,
       "rating": 7.3,
-      "rank": 3647,
+      "rank": 3650,
       "cooperative": true,
       "categories": [
         "Comic Book / Strip",
@@ -4945,7 +4945,7 @@
         4
       ],
       "pollVotes": 30,
-      "playsThisMonth": 8,
+      "playsThisMonth": 11,
       "owners": [
         "zntznt"
       ]
@@ -4963,7 +4963,7 @@
       "minAge": 14,
       "weight": 4.3,
       "rating": 8,
-      "rank": 3777,
+      "rank": 3767,
       "cooperative": false,
       "categories": [
         "Civil War",
@@ -4988,7 +4988,7 @@
         4
       ],
       "pollVotes": 22,
-      "playsThisMonth": 10,
+      "playsThisMonth": 11,
       "owners": [
         "zntznt"
       ]
@@ -5006,7 +5006,7 @@
       "minAge": 0,
       "weight": 2.9,
       "rating": 8.5,
-      "rank": 4815,
+      "rank": 4822,
       "cooperative": false,
       "categories": [
         "Book",
@@ -5045,7 +5045,7 @@
       "minAge": 10,
       "weight": 2.4,
       "rating": 6.1,
-      "rank": 4827,
+      "rank": 4838,
       "cooperative": false,
       "categories": [
         "Fantasy",
@@ -5072,7 +5072,7 @@
         5
       ],
       "pollVotes": 45,
-      "playsThisMonth": 0,
+      "playsThisMonth": 1,
       "owners": [
         "diego"
       ]
@@ -5090,7 +5090,7 @@
       "minAge": 14,
       "weight": 4,
       "rating": 8.6,
-      "rank": 5092,
+      "rank": 5103,
       "cooperative": false,
       "categories": [
         "Wargame",
@@ -5134,7 +5134,7 @@
       "minAge": 8,
       "weight": 1.2,
       "rating": 7.4,
-      "rank": 5484,
+      "rank": 5455,
       "cooperative": false,
       "categories": [
         "Action / Dexterity",
@@ -5161,7 +5161,7 @@
         6
       ],
       "pollVotes": 10,
-      "playsThisMonth": 13,
+      "playsThisMonth": 20,
       "owners": [
         "gabo"
       ]
@@ -5179,7 +5179,7 @@
       "minAge": 13,
       "weight": 2.5,
       "rating": 7.8,
-      "rank": 5517,
+      "rank": 5520,
       "cooperative": true,
       "categories": [
         "Horror",
@@ -5230,7 +5230,7 @@
       "minAge": 10,
       "weight": 2.4,
       "rating": 6.3,
-      "rank": 5764,
+      "rank": 5780,
       "cooperative": false,
       "categories": [
         "Animals",
@@ -5250,7 +5250,7 @@
         4
       ],
       "pollVotes": 30,
-      "playsThisMonth": 5,
+      "playsThisMonth": 7,
       "owners": [
         "diego"
       ]
@@ -5268,7 +5268,7 @@
       "minAge": 14,
       "weight": 3,
       "rating": 8.1,
-      "rank": 6347,
+      "rank": 6356,
       "cooperative": false,
       "categories": [
         "Miniatures",
@@ -5290,7 +5290,7 @@
         2
       ],
       "pollVotes": 8,
-      "playsThisMonth": 14,
+      "playsThisMonth": 16,
       "owners": [
         "diego"
       ]
@@ -5308,7 +5308,7 @@
       "minAge": 12,
       "weight": 1.7,
       "rating": 6.3,
-      "rank": 6380,
+      "rank": 6386,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -5350,7 +5350,7 @@
       "minAge": 14,
       "weight": 2.3,
       "rating": 8.4,
-      "rank": 6509,
+      "rank": 6514,
       "cooperative": false,
       "categories": [
         "Dice",
@@ -5375,7 +5375,7 @@
         2
       ],
       "pollVotes": 3,
-      "playsThisMonth": 9,
+      "playsThisMonth": 12,
       "owners": [
         "zntznt"
       ]
@@ -5393,7 +5393,7 @@
       "minAge": 14,
       "weight": 3.4,
       "rating": 8.1,
-      "rank": 6926,
+      "rank": 6929,
       "cooperative": false,
       "categories": [
         "Wargame",
@@ -5431,7 +5431,7 @@
       "minAge": 8,
       "weight": 1.5,
       "rating": 5.9,
-      "rank": 7302,
+      "rank": 7317,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -5450,7 +5450,7 @@
         6
       ],
       "pollVotes": 47,
-      "playsThisMonth": 27,
+      "playsThisMonth": 40,
       "owners": [
         "diego"
       ]
@@ -5468,7 +5468,7 @@
       "minAge": 13,
       "weight": 3.9,
       "rating": 8.6,
-      "rank": 7337,
+      "rank": 7348,
       "cooperative": false,
       "categories": [
         "Aviation / Flight",
@@ -5511,7 +5511,7 @@
       "minAge": 10,
       "weight": 2.2,
       "rating": 6,
-      "rank": 7437,
+      "rank": 7449,
       "cooperative": false,
       "categories": [
         "Movies / TV / Radio theme",
@@ -5549,7 +5549,7 @@
       "minAge": 14,
       "weight": 3.9,
       "rating": 8.6,
-      "rank": 8286,
+      "rank": 8332,
       "cooperative": false,
       "categories": [
         "Wargame",
@@ -5586,7 +5586,7 @@
       "minAge": 14,
       "weight": 3,
       "rating": 8.4,
-      "rank": 10306,
+      "rank": 10289,
       "cooperative": false,
       "categories": [
         "Fantasy",
@@ -5608,7 +5608,7 @@
         2
       ],
       "pollVotes": 1,
-      "playsThisMonth": 12,
+      "playsThisMonth": 15,
       "owners": [
         "diego"
       ]
@@ -5626,7 +5626,7 @@
       "minAge": 12,
       "weight": 1.5,
       "rating": 6.9,
-      "rank": 10515,
+      "rank": 10517,
       "cooperative": false,
       "categories": [
         "Adventure",
@@ -5668,7 +5668,7 @@
       "minAge": 10,
       "weight": 2,
       "rating": 7.1,
-      "rank": 10855,
+      "rank": 10879,
       "cooperative": false,
       "categories": [
         "Bluffing",
@@ -5690,7 +5690,7 @@
         5
       ],
       "pollVotes": 4,
-      "playsThisMonth": 5,
+      "playsThisMonth": 6,
       "owners": [
         "gabo"
       ]
@@ -5708,7 +5708,7 @@
       "minAge": 10,
       "weight": 2.6,
       "rating": 7.1,
-      "rank": 12163,
+      "rank": 12172,
       "cooperative": true,
       "categories": [
         "Dice",
@@ -5740,7 +5740,7 @@
         3
       ],
       "pollVotes": 9,
-      "playsThisMonth": 0,
+      "playsThisMonth": 6,
       "owners": [
         "zntznt"
       ]
@@ -5758,7 +5758,7 @@
       "minAge": 13,
       "weight": 1.3,
       "rating": 7.3,
-      "rank": 14682,
+      "rank": 14704,
       "cooperative": false,
       "categories": [
         "Animals",
@@ -5799,7 +5799,7 @@
       "minAge": 0,
       "weight": 0,
       "rating": 7.9,
-      "rank": 14955,
+      "rank": 14972,
       "cooperative": false,
       "categories": [
         "Fighting",
@@ -5839,7 +5839,7 @@
       "minAge": 8,
       "weight": 2.2,
       "rating": 7,
-      "rank": 18421,
+      "rank": 18436,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -5862,7 +5862,7 @@
         4
       ],
       "pollVotes": 1,
-      "playsThisMonth": 0,
+      "playsThisMonth": 2,
       "owners": [
         "zntznt"
       ]
@@ -5880,7 +5880,7 @@
       "minAge": 17,
       "weight": 1.2,
       "rating": 5.7,
-      "rank": 19983,
+      "rank": 20151,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -5909,7 +5909,7 @@
         10
       ],
       "pollVotes": 229,
-      "playsThisMonth": 43,
+      "playsThisMonth": 78,
       "owners": [
         "zntznt"
       ]
@@ -5927,7 +5927,7 @@
       "minAge": 15,
       "weight": 1.5,
       "rating": 6.8,
-      "rank": 21240,
+      "rank": 21266,
       "cooperative": false,
       "categories": [
         "Adventure",
@@ -5961,7 +5961,7 @@
       "minAge": 12,
       "weight": 1.1,
       "rating": 5.7,
-      "rank": 27203,
+      "rank": 27684,
       "cooperative": false,
       "categories": [
         "Card Game",
@@ -5983,7 +5983,7 @@
         5
       ],
       "pollVotes": 7,
-      "playsThisMonth": 16,
+      "playsThisMonth": 22,
       "owners": [
         "gabo"
       ]
@@ -6143,7 +6143,7 @@
         4
       ],
       "pollVotes": 69,
-      "playsThisMonth": 48,
+      "playsThisMonth": 68,
       "owners": [
         "zntznt"
       ]
